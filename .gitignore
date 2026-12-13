@@ -1,0 +1,11 @@
+/target
+**/node_modules
+/web/dist
+.env
+.env.local
+*.log
+/data
+/.scratch
+
+# Eski panel yedeği (veri + gizli anahtar)
+legacy-backup/

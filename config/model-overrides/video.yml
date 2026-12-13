@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 ayzek-studio contributors
+models:
+  - match: ["grok-imagine-video-1-5-image-to-video"]
+    provider: muapi
+    traits: { last_frame: true }
+  - match: ["grok-imagine-extend", "*-extend"]
+    provider: muapi
+    capabilities: [video_extend]
+  - match: ["*reference-to-video", "seedance-2*-omni-reference*"]
+    provider: muapi
+    capabilities: [reference_to_video]

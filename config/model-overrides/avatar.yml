@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 ayzek-studio contributors
+# Koda yalnızca kanonik eşleme/capability override'ları girer (SPEC 12.2). Model listesi/parametre/fiyat registry'den gelir.
+models:
+  # Konuşan avatar modellerinin ses süresi sınırları şemada yok → burada (SPEC 6.3).
+  - match: ["heygen-avatar-*"]
+    provider: muapi
+    capabilities: [talking_avatar]
+    traits: { audio_seconds: [2.0, 60.0] }
+  - match: ["omnihuman-*"]
+    provider: muapi
+    capabilities: [talking_avatar]
+    traits: { audio_seconds: [4.0, 300.0] }
+  - match: ["kling-v2-avatar-*", "kling-v1-avatar-*"]
+    provider: muapi
+    capabilities: [talking_avatar]
+  # Test/demo sağlayıcısı
+  - match: ["mock-talking-avatar"]
+    provider: mock
+    traits: { audio_seconds: [2.0, 60.0] }

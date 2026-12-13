@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 ayzek-studio contributors
+[package]
+name = "ugc-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+ugc-core.workspace = true
+ugc-api.workspace = true
+ugc-jobs.workspace = true
+ugc-registry.workspace = true
+ugc-storage.workspace = true
+ugc-costs.workspace = true
+ugc-media.workspace = true
+ugc-provider-mock.workspace = true
+ugc-provider-muapi.workspace = true
+tokio.workspace = true
+sqlx.workspace = true
+clap.workspace = true
+config.workspace = true
+secrecy.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+serde_norway.workspace = true
+metrics.workspace = true
+base64.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+anyhow.workspace = true
+metrics-exporter-prometheus.workspace = true
+object_store.workspace = true
+url.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "ugc-app"
+path = "src/main.rs"

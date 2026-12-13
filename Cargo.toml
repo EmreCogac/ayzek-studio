@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 ayzek-studio contributors
+[workspace]
+resolver = "2"
+members = [
+  "crates/core", "crates/media", "crates/storage", "crates/registry", "crates/costs",
+  "crates/jobs", "crates/api", "crates/app",
+  "crates/providers/mock", "crates/providers/muapi",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "PolyForm-Noncommercial-1.0.0"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+too_many_arguments = "allow"
+type_complexity = "allow"
+
+[workspace.dependencies]
+# iç crate'ler
+ugc-core = { path = "crates/core" }
+ugc-media = { path = "crates/media" }
+ugc-storage = { path = "crates/storage" }
+ugc-registry = { path = "crates/registry" }
+ugc-costs = { path = "crates/costs" }
+ugc-jobs = { path = "crates/jobs" }
+ugc-api = { path = "crates/api" }
+ugc-provider-mock = { path = "crates/providers/mock" }
+ugc-provider-muapi = { path = "crates/providers/muapi" }
+# dış
+tokio = { version = "1", features = ["full"] }
+axum = { version = "0.8", features = ["multipart", "macros"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["trace", "fs", "cors", "limit"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "chrono", "json", "migrate", "macros"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "multipart", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_norway = "0.9"
+jsonschema = { version = "0.30", default-features = false }
+object_store = { version = "0.14", features = ["aws"] }
+argon2 = "0.5"
+jsonwebtoken = "9"
+aes-gcm = "0.10"
+secrecy = "0.10"
+sha2 = "0.10"
+hmac = "0.12"
+base64 = "0.22"
+hex = "0.4"
+rand = "0.8"
+subtle = "2"
+uuid = { version = "1", features = ["v7", "v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
+metrics = "0.24"
+metrics-exporter-prometheus = { version = "0.16", default-features = false }
+config = { version = "0.14", default-features = false }
+async-trait = "0.1"
+bytes = "1"
+futures = "0.3"
+tokio-stream = { version = "0.1", features = ["sync"] }
+async-stream = "0.3"
+url = "2"
+infer = "0.16"
+regex = "1"
+clap = { version = "4", features = ["derive", "env"] }
+http = "1"
+# dev
+wiremock = "0.6"
+tempfile = "3"
+proptest = "1"
+
+# Bağımlılıkları optimize et: argon2 debug modda testleri dakikalarca yavaşlatır.
+[profile.dev.package."*"]
+opt-level = 2

@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 ayzek-studio contributors
+# Kullanım: cp .env.example .env && (değerleri doldur) && docker compose up -d --build
+# Varsayılan depolama: yerel volume (`ugcdata`). MinIO/S3 için: `docker compose --profile s3 up -d` ve .env'de STORAGE_BACKEND=s3 (ADR-0020).
+# API yalnızca 127.0.0.1'e açılır; TLS/ters proxy sizin sorumluluğunuzdadır (README).
+name: ayzek-studio
+x-app-env: &app-env
+  DATABASE_URL: postgres://ugc:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD gerekli}@postgres:5432/ugc
+  APP_MASTER_KEY: ${APP_MASTER_KEY:?APP_MASTER_KEY gerekli}
+  HOOK_SECRET: ${HOOK_SECRET:?HOOK_SECRET gerekli}
+  JWT_SECRET: ${JWT_SECRET:?JWT_SECRET gerekli}
+  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+  MUAPI_API_KEY: ${MUAPI_API_KEY:-}
+  ENABLE_MOCK_PROVIDER: ${ENABLE_MOCK_PROVIDER:-false}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  LOG_FORMAT: ${LOG_FORMAT:-json}
+  STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+  DATA_DIR: /data
+  S3_ENDPOINT: ${S3_ENDPOINT:-http://minio:9000}
+  S3_BUCKET: ${S3_BUCKET:-ugc}
+  S3_ACCESS_KEY: ${MINIO_ROOT_USER:-ugcminio}
+  S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-}
+  S3_ALLOW_HTTP: "true"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ugc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD gerekli}
+      POSTGRES_DB: ugc
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ugc -d ugc"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build: .
+    image: ${UGC_IMAGE:-ayzek-studio:local}
+    command: ["--role", "migrate"]
+    environment: *app-env
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    image: ${UGC_IMAGE:-ayzek-studio:local}
+    pull_policy: ${UGC_PULL_POLICY:-never}
+    restart: unless-stopped
+    command: ["--role", "api"]
+    environment: *app-env
+    volumes: ["ugcdata:/data"]
+    ports: ["127.0.0.1:${UGC_PORT:-8080}:8080"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    image: ${UGC_IMAGE:-ayzek-studio:local}
+    pull_policy: ${UGC_PULL_POLICY:-never}
+    restart: unless-stopped
+    command: ["--role", "worker"]
+    healthcheck:
+      disable: true # worker HTTP dinlemez; imajdaki /readyz kontrolü yalnızca api içindir
+    environment: *app-env
+    volumes: ["ugcdata:/data"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  # ── İsteğe bağlı S3 uyumlu depolama (profile: s3). Not: Docker Hub'daki minio/minio kaldırıldı; quay.io kullanılır. ──
+  minio:
+    profiles: ["s3"]
+    image: quay.io/minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-ugcminio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-change-me-minio}
+    volumes: [miniodata:/data]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio-init:
+    profiles: ["s3"]
+    image: quay.io/minio/mc:latest
+    depends_on:
+      minio: { condition: service_healthy }
+    entrypoint: >
+      /bin/sh -c "mc alias set local http://minio:9000 $${MINIO_ROOT_USER} $${MINIO_ROOT_PASSWORD} && mc mb -p local/ugc || true"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-ugcminio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-change-me-minio}
+
+volumes:
+  pgdata:
+  ugcdata:
+  miniodata:

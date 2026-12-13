@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 ayzek-studio contributors
+# Form ipuçları: gruplama, Türkçe etiket, gizleme (ADR-0010). Kod değişmeden güncellenir.
+models:
+  - match: ["grok-imagine-*", "veo3.1-*", "seedance-*", "happy-horse-*"]
+    groups:
+      advanced: [aspect_ratio, resolution, seed, negative_prompt]
+    labels:
+      prompt: "Prompt / senaryo"
+      duration: "Süre (sn)"
+      aspect_ratio: "En/boy oranı"
+      resolution: "Çözünürlük"
+      generate_audio: "Ses üret"
+      image_url: "Başlangıç görseli"
+      last_image: "Bitiş görseli"
+      images_list: "Referans görseller"
+    order: [prompt, image_url, images_list, last_image, duration]
