@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
+use ayzek_core::Usd;
 use sqlx::PgExecutor;
-use ugc_core::Usd;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

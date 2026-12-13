@@ -4,8 +4,8 @@
 use crate::config::JobsCtx;
 use crate::queue;
 use crate::repo;
-use ugc_core::crypto::verify_hook_token;
-use ugc_core::AppError;
+use ayzek_core::crypto::verify_hook_token;
+use ayzek_core::AppError;
 use uuid::Uuid;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -49,9 +49,9 @@ pub async fn handle_hook(
             }
         }
     }
-    let hash = ugc_core::sha256_hex(body);
+    let hash = ayzek_core::sha256_hex(body);
     let r = sqlx::query("INSERT INTO webhook_receipts (id, provider_id, job_id, body_sha256) VALUES ($1,$2,$3,$4) ON CONFLICT (job_id, body_sha256) DO NOTHING")
-        .bind(ugc_core::new_id())
+        .bind(ayzek_core::new_id())
         .bind(provider_id)
         .bind(job_id)
         .bind(hash)

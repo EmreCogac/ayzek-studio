@@ -24,15 +24,15 @@ type_complexity = "allow"
 
 [workspace.dependencies]
 # iç crate'ler
-ugc-core = { path = "crates/core" }
-ugc-media = { path = "crates/media" }
-ugc-storage = { path = "crates/storage" }
-ugc-registry = { path = "crates/registry" }
-ugc-costs = { path = "crates/costs" }
-ugc-jobs = { path = "crates/jobs" }
-ugc-api = { path = "crates/api" }
-ugc-provider-mock = { path = "crates/providers/mock" }
-ugc-provider-muapi = { path = "crates/providers/muapi" }
+ayzek-core = { path = "crates/core" }
+ayzek-media = { path = "crates/media" }
+ayzek-storage = { path = "crates/storage" }
+ayzek-registry = { path = "crates/registry" }
+ayzek-costs = { path = "crates/costs" }
+ayzek-jobs = { path = "crates/jobs" }
+ayzek-api = { path = "crates/api" }
+ayzek-provider-mock = { path = "crates/providers/mock" }
+ayzek-provider-muapi = { path = "crates/providers/muapi" }
 # dış
 tokio = { version = "1", features = ["full"] }
 axum = { version = "0.8", features = ["multipart", "macros"] }

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
+use ayzek_core::{AppError, AppResult};
+use ayzek_media::spec::{MusicSpec, OutputSpec, OverlaySpec, RenderSpec, SceneSpec};
+use ayzek_storage::repo as assets;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::{FromRow, PgPool};
 use std::path::PathBuf;
-use ugc_core::{AppError, AppResult};
-use ugc_media::spec::{MusicSpec, OutputSpec, OverlaySpec, RenderSpec, SceneSpec};
-use ugc_storage::repo as assets;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -215,7 +215,7 @@ pub struct ProjectRow {
 
 pub async fn create(pool: &PgPool, owner: Uuid, name: &str) -> Result<ProjectRow, sqlx::Error> {
     sqlx::query_as("INSERT INTO edit_projects (id, owner_user_id, name, output_settings) VALUES ($1,$2,$3,$4) RETURNING id, owner_user_id, name, status, created_at, updated_at")
-        .bind(ugc_core::new_id())
+        .bind(ayzek_core::new_id())
         .bind(owner)
         .bind(name)
         .bind(serde_json::to_value(OutputSpec::default()).unwrap())
@@ -353,7 +353,7 @@ pub async fn save(
         .map_err(AppError::internal)?;
     for (i, s) in doc.scenes.iter().enumerate() {
         sqlx::query("INSERT INTO edit_scenes (id, project_id, position, source_asset_id, source_job_id, trim_in_ms, trim_out_ms, reverse, speed, volume, muted, transition_kind, transition_ms) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)")
-            .bind(ugc_core::new_id())
+            .bind(ayzek_core::new_id())
             .bind(id)
             .bind(i as i32)
             .bind(s.asset_id)
@@ -375,7 +375,7 @@ pub async fn save(
             OverlayDoc::Text { .. } => ("text", None),
             OverlayDoc::Logo { asset_id, .. } => ("logo", Some(*asset_id)),
         };
-        sqlx::query("INSERT INTO edit_overlays (id, project_id, position, kind, asset_id, data) VALUES ($1,$2,$3,$4,$5,$6)").bind(ugc_core::new_id()).bind(id).bind(i as i32).bind(kind).bind(asset).bind(serde_json::to_value(o).unwrap()).execute(&mut *tx).await.map_err(AppError::internal)?;
+        sqlx::query("INSERT INTO edit_overlays (id, project_id, position, kind, asset_id, data) VALUES ($1,$2,$3,$4,$5,$6)").bind(ayzek_core::new_id()).bind(id).bind(i as i32).bind(kind).bind(asset).bind(serde_json::to_value(o).unwrap()).execute(&mut *tx).await.map_err(AppError::internal)?;
     }
     tx.commit().await.map_err(AppError::internal)?;
     Ok(())

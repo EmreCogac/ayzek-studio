@@ -3,8 +3,8 @@
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::Json;
+use ayzek_core::AppError;
 use serde_json::json;
-use ugc_core::AppError;
 
 /// HTTP hata sarmalayıcısı: `{ "error": { "code", "message", "details"? } }`
 #[derive(Debug)]
@@ -23,8 +23,8 @@ impl From<sqlx::Error> for ApiError {
         ApiError(AppError::Internal("veritabanı hatası".into()))
     }
 }
-impl From<ugc_core::ProviderError> for ApiError {
-    fn from(e: ugc_core::ProviderError) -> Self {
+impl From<ayzek_core::ProviderError> for ApiError {
+    fn from(e: ayzek_core::ProviderError) -> Self {
         ApiError(AppError::Provider(e))
     }
 }
@@ -60,10 +60,10 @@ impl IntoResponse for ApiError {
             AppError::BudgetExceeded(m) => (StatusCode::CONFLICT, m.clone(), None),
             AppError::Provider(p) => (
                 match p {
-                    ugc_core::ProviderError::RateLimited(_) => StatusCode::TOO_MANY_REQUESTS,
-                    ugc_core::ProviderError::InvalidInput(_)
-                    | ugc_core::ProviderError::Rejected(_) => StatusCode::UNPROCESSABLE_ENTITY,
-                    ugc_core::ProviderError::Auth(_) => StatusCode::BAD_GATEWAY,
+                    ayzek_core::ProviderError::RateLimited(_) => StatusCode::TOO_MANY_REQUESTS,
+                    ayzek_core::ProviderError::InvalidInput(_)
+                    | ayzek_core::ProviderError::Rejected(_) => StatusCode::UNPROCESSABLE_ENTITY,
+                    ayzek_core::ProviderError::Auth(_) => StatusCode::BAD_GATEWAY,
                     _ => StatusCode::BAD_GATEWAY,
                 },
                 p.to_string(),

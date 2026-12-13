@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
--- SPDX-FileCopyrightText: 2026 ugc-studio contributors
+-- SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 -- Faz 1 çekirdek şema (tek organizasyon, USD maliyet kaydı). Bkz. docs/data-model.md
 
 CREATE OR REPLACE FUNCTION set_updated_at() RETURNS trigger AS $$

@@ -7,12 +7,12 @@ use crate::handlers::{fail_job, HResult, Outcome};
 use crate::queue::{self, NewTask, Task};
 use crate::repo;
 use crate::state::{self, Patch};
+use ayzek_core::job::JobStatus;
+use ayzek_core::{AppError, AppResult};
+use ayzek_storage::{ingest_bytes, repo as assets, IngestOptions};
 use serde_json::json;
 use std::collections::HashMap;
 use std::path::PathBuf;
-use ugc_core::job::JobStatus;
-use ugc_core::{AppError, AppResult};
-use ugc_storage::{ingest_bytes, repo as assets, IngestOptions};
 use uuid::Uuid;
 
 fn ext_for(mime: &str) -> &'static str {
@@ -60,7 +60,7 @@ pub async fn start_render(
             )));
         }
     }
-    let job_id = ugc_core::new_id();
+    let job_id = ayzek_core::new_id();
     let mut tx = ctx.pool.begin().await.map_err(AppError::internal)?;
     sqlx::query("INSERT INTO jobs (id, user_id, kind, title, billing_job_id, input, status, capability) VALUES ($1,$2,'render',$3,$1,$4,'queued','edit_render')")
         .bind(job_id)
@@ -73,7 +73,7 @@ pub async fn start_render(
     for (i, a) in doc.asset_ids().into_iter().enumerate() {
         sqlx::query("INSERT INTO job_assets (job_id, direction, role, position, asset_id) VALUES ($1,'input','scene',$2,$3) ON CONFLICT DO NOTHING").bind(job_id).bind(i as i32).bind(a).execute(&mut *tx).await.map_err(AppError::internal)?;
     }
-    sqlx::query("INSERT INTO edit_renders (id, project_id, job_id, profile, settings_snapshot) VALUES ($1,$2,$3,$4,$5)").bind(ugc_core::new_id()).bind(project_id).bind(job_id).bind(profile).bind(json!(doc)).execute(&mut *tx).await.map_err(AppError::internal)?;
+    sqlx::query("INSERT INTO edit_renders (id, project_id, job_id, profile, settings_snapshot) VALUES ($1,$2,$3,$4,$5)").bind(ayzek_core::new_id()).bind(project_id).bind(job_id).bind(profile).bind(json!(doc)).execute(&mut *tx).await.map_err(AppError::internal)?;
     sqlx::query("UPDATE edit_projects SET status = 'rendering' WHERE id = $1")
         .bind(project_id)
         .execute(&mut *tx)
@@ -179,7 +179,7 @@ async fn do_render(
     user_id: Uuid,
     doc: &ProjectDoc,
     profile: &str,
-) -> Result<(assets::Asset, ugc_media::render::RenderOutput), (String, String)> {
+) -> Result<(assets::Asset, ayzek_media::render::RenderOutput), (String, String)> {
     let err = |c: &str, m: String| (c.to_string(), m);
     let tmp = tempfile::tempdir().map_err(|e| err("render_failed", e.to_string()))?;
     let work = tmp.path().join("work");
@@ -225,13 +225,13 @@ async fn do_render(
             }
         }
     });
-    let res = ugc_media::render::render(&spec, &work, &out, &move |p| {
+    let res = ayzek_media::render::render(&spec, &work, &out, &move |p| {
         let _ = tx.send(p);
     })
     .await;
     let _ = fwd.await;
     let info = res.map_err(|e| match e {
-        ugc_media::MediaError::Invalid(m) => err("invalid_input", m),
+        ayzek_media::MediaError::Invalid(m) => err("invalid_input", m),
         other => err("render_failed", other.to_string()),
     })?;
     let data = tokio::fs::read(&out)

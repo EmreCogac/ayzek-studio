@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
-use ugc_core::test_db;
-use ugc_provider_mock::MockProvider;
-use ugc_registry::query::{self, AdminPatch, ModelFilter};
-use ugc_registry::{sync_provider, Overrides, SyncOptions};
+use ayzek_core::test_db;
+use ayzek_provider_mock::MockProvider;
+use ayzek_registry::query::{self, AdminPatch, ModelFilter};
+use ayzek_registry::{sync_provider, Overrides, SyncOptions};
 
 #[tokio::test]
 async fn sync_lists_all_models_and_versions_schemas() {
@@ -239,7 +239,7 @@ async fn overrides_change_capabilities_and_removed_models_are_kept() {
     sqlx::query(
         "INSERT INTO provider_models (id, provider_id, name) VALUES ($1,'mock','ghost-model')",
     )
-    .bind(ugc_core::new_id())
+    .bind(ayzek_core::new_id())
     .execute(&db.pool)
     .await
     .unwrap();

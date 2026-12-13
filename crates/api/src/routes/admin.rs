@@ -5,11 +5,11 @@ use crate::error::*;
 use crate::state::AppState;
 use axum::extract::{Path, Query, State};
 use axum::Json;
+use ayzek_registry::query::{self, AdminPatch};
 use chrono::{DateTime, Utc};
 use secrecy::SecretString;
 use serde::Deserialize;
 use serde_json::{json, Value};
-use ugc_registry::query::{self, AdminPatch};
 use uuid::Uuid;
 
 pub async fn providers(u: AuthUser, State(s): State<AppState>) -> ApiResult<Json<Value>> {
@@ -74,7 +74,7 @@ pub async fn set_key(
         "INSERT INTO provider_credentials (id, provider_id, ciphertext, nonce, key_version, last4, status) VALUES ($1,$2,$3,$4,1,$5,'active')
          ON CONFLICT (provider_id) DO UPDATE SET ciphertext = EXCLUDED.ciphertext, nonce = EXCLUDED.nonce, last4 = EXCLUDED.last4, status = 'active', updated_at = now()",
     )
-    .bind(ugc_core::new_id())
+    .bind(ayzek_core::new_id())
     .bind(&id)
     .bind(ct)
     .bind(nonce)
@@ -85,7 +85,7 @@ pub async fn set_key(
         h(Some(SecretString::from(key)));
     }
     // Anahtar girildi: ilk katalog senkronunu başlat (anahtar yokken hiçbir istek atılmaz)
-    let _ = ugc_jobs::handlers::periodic::sync_now(&s.jobs, &id, false).await;
+    let _ = ayzek_jobs::handlers::periodic::sync_now(&s.jobs, &id, false).await;
     sqlx::query("INSERT INTO audit_log (actor_user_id, action, target_type, target_id) VALUES ($1,'provider.key.set','provider',$2)").bind(u.id).bind(&id).execute(&s.pool).await?;
     Ok(Json(json!({"ok": true, "last4": last4})))
 }
@@ -171,7 +171,7 @@ pub async fn sync(
         None => s.jobs.providers.ids(),
     };
     for id in &ids {
-        ugc_jobs::handlers::periodic::sync_now(&s.jobs, id, r.force).await?;
+        ayzek_jobs::handlers::periodic::sync_now(&s.jobs, id, r.force).await?;
     }
     Ok(Json(json!({"queued": ids})))
 }

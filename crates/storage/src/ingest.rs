@@ -5,10 +5,10 @@ use crate::magic;
 use crate::repo::{self, Asset, AssetKind, NewAsset};
 use crate::ssrf::{self, FetchError, FetchPolicy};
 use async_trait::async_trait;
+use ayzek_media::{probe, thumbnail};
 use bytes::Bytes;
 use sqlx::PgPool;
 use std::sync::Arc;
-use ugc_media::{probe, thumbnail};
 use uuid::Uuid;
 
 #[derive(Debug, thiserror::Error)]
@@ -122,7 +122,7 @@ pub async fn ingest_bytes(
         return Err(IngestError::TooLarge(ctx.max_upload_bytes));
     }
     let (kind, mime, ext) = magic::detect(&data).ok_or(IngestError::UnsupportedType)?;
-    let sha = ugc_core::sha256_hex(&data);
+    let sha = ayzek_core::sha256_hex(&data);
 
     // Aynalama idempotency: aynı job'ın aynı içerikli çıktısı zaten varsa yeniden yazma.
     if let Some(job) = opts.source_job_id {
@@ -166,7 +166,7 @@ pub async fn ingest_bytes(
         {
             if let Ok(tb) = tokio::fs::read(&out).await {
                 let tb = Bytes::from(tb);
-                let tsha = ugc_core::sha256_hex(&tb);
+                let tsha = ayzek_core::sha256_hex(&tb);
                 ctx.blobs.put(&tsha, tb.clone()).await?;
                 let t = repo::insert(
                     &ctx.pool,
@@ -256,8 +256,8 @@ pub async fn purge_asset(ctx: &StorageCtx, id: Uuid) -> Result<(), IngestError> 
 mod tests {
     use super::*;
     use crate::blob::StorageConfig;
+    use ayzek_core::test_db;
     use secrecy::SecretString;
-    use ugc_core::test_db;
 
     async fn ctx(pool: PgPool, dir: &std::path::Path) -> StorageCtx {
         StorageCtx {
@@ -279,7 +279,7 @@ mod tests {
     }
 
     async fn user(pool: &PgPool) -> Uuid {
-        let id = ugc_core::new_id();
+        let id = ayzek_core::new_id();
         sqlx::query("INSERT INTO users (id,email,password_hash,role) VALUES ($1,$2,'x','owner')")
             .bind(id)
             .bind(format!("{id}@t.io"))
@@ -296,7 +296,7 @@ mod tests {
         let c = ctx(db.pool.clone(), dir.path()).await;
         let u = user(&db.pool).await;
         let p = dir.path().join("x.png");
-        ugc_media::testgen::gen_image(&p, 128, 96).await.unwrap();
+        ayzek_media::testgen::gen_image(&p, 128, 96).await.unwrap();
         let data = Bytes::from(std::fs::read(&p).unwrap());
         let a = ingest_bytes(&c, data.clone(), IngestOptions::upload("x.png", u))
             .await
@@ -349,7 +349,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let c = ctx(db.pool.clone(), dir.path()).await;
         let u = user(&db.pool).await;
-        let job = ugc_core::new_id();
+        let job = ayzek_core::new_id();
         sqlx::query("INSERT INTO jobs (id,user_id) VALUES ($1,$2)")
             .bind(job)
             .bind(u)
@@ -357,7 +357,7 @@ mod tests {
             .await
             .unwrap();
         let p = dir.path().join("v.mp4");
-        ugc_media::testgen::gen_video(&p, 1.0, 160, 90, 25, false)
+        ayzek_media::testgen::gen_video(&p, 1.0, 160, 90, 25, false)
             .await
             .unwrap();
         let data = Bytes::from(std::fs::read(&p).unwrap());

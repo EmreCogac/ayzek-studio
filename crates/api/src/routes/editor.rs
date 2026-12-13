@@ -7,11 +7,11 @@ use crate::state::AppState;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::Json;
+use ayzek_core::AppError;
+use ayzek_jobs::editor::{actions, project, render};
+use ayzek_storage::repo as assets;
 use serde::Deserialize;
 use serde_json::{json, Value};
-use ugc_core::AppError;
-use ugc_jobs::editor::{actions, project, render};
-use ugc_storage::repo as assets;
 use uuid::Uuid;
 
 async fn project_for(u: &AuthUser, s: &AppState, id: Uuid) -> ApiResult<project::ProjectRow> {
@@ -129,7 +129,7 @@ pub async fn start_render(
     project_for(&u, &s, id).await?;
     if !s.limiter.check(&format!("render:{}", u.id), 10.0, 10.0) {
         return Err(ApiError(AppError::Provider(
-            ugc_core::ProviderError::RateLimited("render isteği sınırı".into()),
+            ayzek_core::ProviderError::RateLimited("render isteği sınırı".into()),
         )));
     }
     let job = render::start_render(&s.jobs, u.id, id, &r.profile).await?;

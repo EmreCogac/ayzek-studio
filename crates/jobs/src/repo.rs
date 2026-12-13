@@ -153,7 +153,7 @@ pub async fn record_attempt(
     duration_ms: i32,
 ) -> Result<(), sqlx::Error> {
     sqlx::query("INSERT INTO job_attempts (id, job_id, attempt_no, provider_model_id, model_name, outcome, detail, cost_usd_micro, duration_ms) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)")
-        .bind(ugc_core::new_id())
+        .bind(ayzek_core::new_id())
         .bind(job_id)
         .bind(attempt_no)
         .bind(model_id)

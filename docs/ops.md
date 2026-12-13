@@ -1,12 +1,12 @@
 # İşletim notları
 
 ## Yedekleme
-- **Veritabanı:** `docker compose exec -T postgres pg_dump -U ugc -d ugc --clean --if-exists > ugc-yedek.sql` (içinde kullanıcılar, şifreli sağlayıcı anahtarları, rıza kayıtları var; güvenli saklayın).
-- **Medya:** MinIO `miniodata` volume'u (ya da `mc mirror local/ugc yedek/`).
+- **Veritabanı:** `docker compose exec -T postgres pg_dump -U ayzek -d ayzek --clean --if-exists > ayzek-yedek.sql` (içinde kullanıcılar, şifreli sağlayıcı anahtarları, rıza kayıtları var; güvenli saklayın).
+- **Medya:** MinIO `miniodata` volume'u (ya da `mc mirror local/ayzek yedek/`).
 - **`APP_MASTER_KEY`** ayrıca yedeklenmeli; olmadan DB yedeği içindeki sağlayıcı anahtarları çözülemez.
 
 ## Geri yükleme
-`docker compose up -d postgres` → `psql ... < ugc-yedek.sql` → `docker compose up -d`.
+`docker compose up -d postgres` → `psql ... < ayzek-yedek.sql` → `docker compose up -d`.
 
 ## Sorun giderme
 - `/readyz` 503: DB erişimi/migration. `docker compose logs migrate`.

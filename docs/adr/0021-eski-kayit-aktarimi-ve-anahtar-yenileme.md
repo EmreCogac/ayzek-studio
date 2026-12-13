@@ -8,7 +8,7 @@
 3. `cdn.muapi.ai` `User-Agent` başlığı olmayan istekleri `403` ile reddediyor; aynalama istemcisi UA göndermiyordu.
 
 ## Karar
-- `ugc-app --role import-legacy --legacy-sql <pg_dump.sql>`: yalnızca `"Creation"` satırlarını (prompt, model, parametreler, çıktı URL'si) `mirroring` durumunda job olarak ekler; mevcut worker çıktıyı kendi depomuza aynalar. Kullanıcı/parola/anahtar **taşınmaz**. Tekrar çalıştırmak güvenlidir (`idempotency_key = legacy:<id>`). Bu, K-2'nin dar bir istisnasıdır.
+- `ayzek-app --role import-legacy --legacy-sql <pg_dump.sql>`: yalnızca `"Creation"` satırlarını (prompt, model, parametreler, çıktı URL'si) `mirroring` durumunda job olarak ekler; mevcut worker çıktıyı kendi depomuza aynalar. Kullanıcı/parola/anahtar **taşınmaz**. Tekrar çalıştırmak güvenlidir (`idempotency_key = legacy:<id>`). Bu, K-2'nin dar bir istisnasıdır.
 - Her iki süreç `provider_credentials` tablosunu 10 sn'de bir izler (`updated_at` değişince uygular, silinince env anahtarına döner).
 - SSRF korumalı istemci `User-Agent: ayzek-studio/<sürüm>` gönderir (regresyon testi: `fetch_sends_a_user_agent`).
 

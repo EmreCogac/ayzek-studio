@@ -5,11 +5,11 @@ use crate::error::*;
 use crate::state::AppState;
 use axum::extract::{Path, State};
 use axum::Json;
+use ayzek_core::AppError;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sqlx::FromRow;
-use ugc_core::AppError;
 use uuid::Uuid;
 
 #[derive(Serialize, FromRow)]
@@ -70,8 +70,8 @@ pub async fn invite(
             "bu e-posta ile kullanıcı zaten var".into(),
         )));
     }
-    let token = ugc_core::crypto::random_token(24);
-    let id = ugc_core::new_id();
+    let token = ayzek_core::crypto::random_token(24);
+    let id = ayzek_core::new_id();
     sqlx::query("INSERT INTO invitations (id, email, role, token_hash, invited_by, expires_at) VALUES ($1,$2,$3,$4,$5, now() + interval '7 days')").bind(id).bind(&email).bind(&r.role).bind(sha256(&token)).bind(u.id).execute(&s.pool).await?;
     sqlx::query("INSERT INTO audit_log (actor_user_id, action, target_type, target_id, meta) VALUES ($1,'invite.create','invitation',$2,$3)").bind(u.id).bind(id.to_string()).bind(json!({"email": email, "role": r.role})).execute(&s.pool).await?;
     Ok(Json(

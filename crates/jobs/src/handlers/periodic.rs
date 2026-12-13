@@ -4,9 +4,9 @@
 use super::{fail_job, HResult, Outcome};
 use crate::config::JobsCtx;
 use crate::queue::{self, NewTask, Task};
+use ayzek_registry::{sync_provider, SyncOptions};
 use chrono::Utc;
 use serde_json::json;
-use ugc_registry::{sync_provider, SyncOptions};
 
 fn later(d: std::time::Duration) -> chrono::DateTime<Utc> {
     Utc::now() + chrono::Duration::from_std(d).unwrap_or_default()
@@ -83,9 +83,9 @@ pub async fn balance_check(ctx: &JobsCtx, task: &Task) -> HResult {
     }
     match p.account_balance().await {
         Ok(b) => {
-            let _ = ugc_costs::record::record_balance(&ctx.pool, &pid, b.usd).await;
+            let _ = ayzek_costs::record::record_balance(&ctx.pool, &pid, b.usd).await;
             let _ = sqlx::query("UPDATE providers SET last_balance_usd_micro = $2, balance_checked_at = now() WHERE id = $1").bind(&pid).bind(b.usd.map(|u| u.micro())).execute(&ctx.pool).await;
-            if let (Some(usd), Ok(s)) = (b.usd, ugc_costs::load_org_settings(&ctx.pool).await) {
+            if let (Some(usd), Ok(s)) = (b.usd, ayzek_costs::load_org_settings(&ctx.pool).await) {
                 if s.low_balance_usd_micro
                     .map(|t| usd.micro() < t)
                     .unwrap_or(false)

@@ -35,5 +35,5 @@ Geliştirme boyunca **hiçbir gerçek sağlayıcıya istek atılmadı** (sandbox
 | # | Konu | Doğrulama |
 |---|---|---|
 | C1 | **MinIO/S3 yolu hiç doğrulanmadı** (bu ortamda MinIO imajları çekilemedi: Docker Hub'dan kaldırılmış, quay.io 401). Varsayılan yerel volume yolu compose ile doğrulandı | `docker compose --profile s3 up -d` + `STORAGE_BACKEND=s3`; yükleme + oynatma + silme |
-| C2 | ffmpeg sürüm farkları | Golden render testleri Windows ffmpeg 9.0.1 ile geçti. İmajdaki **Debian ffmpeg 5.1.9** ile aynı filtre grafikleri (xfade+acrossfade, sıfır-süreli xfade kesmesi, sidechaincompress ducking + amix) container içinde elle çalıştırıldı ve geçti; `cargo test -p ugc-media` imajda koşturulmadı |
+| C2 | ffmpeg sürüm farkları | Golden render testleri Windows ffmpeg 9.0.1 ile geçti. İmajdaki **Debian ffmpeg 5.1.9** ile aynı filtre grafikleri (xfade+acrossfade, sıfır-süreli xfade kesmesi, sidechaincompress ducking + amix) container içinde elle çalıştırıldı ve geçti; `cargo test -p ayzek-media` imajda koşturulmadı |
 | C3 | Public webhook erişimi + ters proxy/TLS | `PUBLIC_BASE_URL` ile sandbox job |

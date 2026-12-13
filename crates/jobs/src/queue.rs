@@ -64,7 +64,7 @@ pub async fn enqueue<'e>(
     ex: impl PgExecutor<'e>,
     t: NewTask<'_>,
 ) -> Result<Option<Uuid>, sqlx::Error> {
-    let id = ugc_core::new_id();
+    let id = ayzek_core::new_id();
     let r = sqlx::query(
         "INSERT INTO tasks (id, kind, job_id, payload, run_at, dedupe_key, max_attempts) VALUES ($1,$2,$3,$4,$5,$6,$7)
          ON CONFLICT (dedupe_key) WHERE dedupe_key IS NOT NULL AND state IN ('ready','running') DO NOTHING",
@@ -176,7 +176,7 @@ pub async fn pending_count(pool: &PgPool) -> Result<i64, sqlx::Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ugc_core::test_db;
+    use ayzek_core::test_db;
 
     #[tokio::test]
     async fn dedupe_claim_and_skip_locked() {
@@ -219,7 +219,7 @@ mod tests {
     async fn future_tasks_wait_and_expedite_pulls_forward() {
         let db = test_db!();
         let p = &db.pool;
-        let user = ugc_core::new_id();
+        let user = ayzek_core::new_id();
         sqlx::query(
             "INSERT INTO users (id,email,password_hash,role) VALUES ($1,'a@b.c','x','owner')",
         )
@@ -227,7 +227,7 @@ mod tests {
         .execute(p)
         .await
         .unwrap();
-        let job = ugc_core::new_id();
+        let job = ayzek_core::new_id();
         sqlx::query("INSERT INTO jobs (id,user_id) VALUES ($1,$2)")
             .bind(job)
             .bind(user)

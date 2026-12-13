@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 [package]
-name = "ugc-provider-muapi"
+name = "ayzek-provider-muapi"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,7 +10,7 @@ publish.workspace = true
 [dependencies]
 sha2.workspace = true
 async-stream.workspace = true
-ugc-core.workspace = true
+ayzek-core.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true

@@ -4,13 +4,13 @@
 use crate::jsonutil::hash_json;
 use crate::normalize;
 use crate::overrides::Overrides;
+use ayzek_core::provider::{ModelDescriptor, ModelSummary, Provider};
 use chrono::{DateTime, Duration, Utc};
 use futures::StreamExt;
 use serde::Serialize;
 use serde_json::{json, Value};
 use sqlx::PgPool;
 use std::collections::{HashMap, HashSet};
-use ugc_core::provider::{ModelDescriptor, ModelSummary, Provider};
 use uuid::Uuid;
 
 #[derive(Debug, Clone)]
@@ -47,7 +47,7 @@ pub struct SyncReport {
 #[derive(Debug, thiserror::Error)]
 pub enum SyncError {
     #[error("sağlayıcı: {0}")]
-    Provider(#[from] ugc_core::ProviderError),
+    Provider(#[from] ayzek_core::ProviderError),
     #[error("veritabanı: {0}")]
     Db(#[from] sqlx::Error),
 }
@@ -122,7 +122,7 @@ pub async fn sync_provider(
             .collect();
         let traits = serde_json::to_value(&inf.traits).unwrap_or(json!({}));
         let prev = existing.get(&s.name);
-        let id = prev.map(|p| p.id).unwrap_or_else(ugc_core::new_id);
+        let id = prev.map(|p| p.id).unwrap_or_else(ayzek_core::new_id);
         let changed = prev.map(|p| p.list_hash != list_hash).unwrap_or(true);
         if prev.is_none() {
             report.added += 1;
@@ -160,7 +160,7 @@ pub async fn sync_provider(
     let fetched: Vec<(
         Uuid,
         String,
-        Result<ModelDescriptor, ugc_core::ProviderError>,
+        Result<ModelDescriptor, ayzek_core::ProviderError>,
     )> = futures::stream::iter(need_schema)
         .map(|(id, name)| async move {
             let r = provider.fetch_model(&name).await;
@@ -268,7 +268,7 @@ async fn store_schema(
     if let Some(df) = &diff {
         tracing::info!(model = %d.summary.name, version, diff = %df, "model şeması değişti");
     }
-    let sid = ugc_core::new_id();
+    let sid = ayzek_core::new_id();
     sqlx::query("INSERT INTO model_schema_versions (id, provider_model_id, version, raw_hash, raw_schema, form_schema, output_schema, diff_from_prev) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)")
         .bind(sid)
         .bind(model_id)

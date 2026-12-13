@@ -142,7 +142,7 @@ mod tests {
         )
         .unwrap();
         let data = Bytes::from_static(b"hello world");
-        let sha = ugc_core::sha256_hex(&data);
+        let sha = ayzek_core::sha256_hex(&data);
         assert!(s.put(&sha, data.clone()).await.unwrap());
         assert!(
             !s.put(&sha, data.clone()).await.unwrap(),

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 //! HTTP katmanı testleri: yalnızca `wiremock`; gerçek muapi'ye istek atılmaz.
+use ayzek_core::provider::*;
+use ayzek_core::{ProviderError, Usd};
+use ayzek_provider_muapi::{MuapiConfig, MuapiProvider};
 use futures::StreamExt;
 use secrecy::SecretString;
 use serde_json::json;
-use ugc_core::provider::*;
-use ugc_core::{ProviderError, Usd};
-use ugc_provider_muapi::{MuapiConfig, MuapiProvider};
 use wiremock::matchers::{header, method, path, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 

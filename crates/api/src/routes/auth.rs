@@ -7,9 +7,9 @@ use axum::extract::State;
 use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::Json;
+use ayzek_core::AppError;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use ugc_core::AppError;
 
 #[derive(Serialize)]
 pub struct UserView {
@@ -92,7 +92,7 @@ pub async fn setup(State(s): State<AppState>, Json(r): Json<SetupReq>) -> ApiRes
         )));
     }
     sqlx::query("INSERT INTO organization (id, name) VALUES (1, $1) ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name").bind(r.org_name.trim()).execute(&mut *tx).await?;
-    let id = ugc_core::new_id();
+    let id = ayzek_core::new_id();
     let display = r
         .display_name
         .clone()
@@ -121,7 +121,7 @@ pub async fn login(State(s): State<AppState>, Json(r): Json<LoginReq>) -> ApiRes
     let email = r.email.trim().to_lowercase();
     if !s.limiter.check(&format!("login:{email}"), 8.0, 6.0) {
         return Err(ApiError(AppError::Provider(
-            ugc_core::ProviderError::RateLimited(
+            ayzek_core::ProviderError::RateLimited(
                 "çok fazla giriş denemesi; bir süre bekleyin".into(),
             ),
         )));
@@ -207,7 +207,7 @@ pub async fn accept_invite(
             "bu e-posta ile kullanıcı zaten var".into(),
         )));
     }
-    let id = ugc_core::new_id();
+    let id = ayzek_core::new_id();
     let display = r
         .display_name
         .unwrap_or_else(|| email.split('@').next().unwrap_or("kullanıcı").to_string());

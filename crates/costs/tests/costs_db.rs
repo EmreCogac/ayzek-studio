@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
+use ayzek_core::{test_db, Usd};
+use ayzek_costs::budget::{self, NewBudget};
+use ayzek_costs::report::{summary, GroupBy, ReportFilter};
+use ayzek_costs::*;
 use chrono::{Duration, Utc};
-use ugc_core::{test_db, Usd};
-use ugc_costs::budget::{self, NewBudget};
-use ugc_costs::report::{summary, GroupBy, ReportFilter};
-use ugc_costs::*;
 use uuid::Uuid;
 
 async fn user(pool: &sqlx::PgPool) -> Uuid {
-    let id = ugc_core::new_id();
+    let id = ayzek_core::new_id();
     sqlx::query("INSERT INTO users (id,email,password_hash,role) VALUES ($1,$2,'x','member')")
         .bind(id)
         .bind(format!("{id}@t.io"))
@@ -19,7 +19,7 @@ async fn user(pool: &sqlx::PgPool) -> Uuid {
 }
 
 async fn job(pool: &sqlx::PgPool, u: Uuid, status: &str, est: i64, actual: Option<i64>) -> Uuid {
-    let id = ugc_core::new_id();
+    let id = ayzek_core::new_id();
     sqlx::query(
         "INSERT INTO providers (id, display_name) VALUES ('mock','mock') ON CONFLICT DO NOTHING",
     )

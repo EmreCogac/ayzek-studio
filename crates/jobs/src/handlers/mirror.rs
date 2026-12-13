@@ -6,9 +6,9 @@ use crate::config::JobsCtx;
 use crate::queue::Task;
 use crate::repo;
 use crate::state::{self, Patch};
+use ayzek_core::job::JobStatus;
+use ayzek_storage::{mirror_url, repo as assets, IngestOptions};
 use serde_json::json;
-use ugc_core::job::JobStatus;
-use ugc_storage::{mirror_url, repo as assets, IngestOptions};
 
 pub async fn run(ctx: &JobsCtx, task: &Task) -> HResult {
     let Some(job_id) = task.job_id else {
@@ -83,7 +83,7 @@ pub async fn run(ctx: &JobsCtx, task: &Task) -> HResult {
 
     // Org ayarı: sağlayıcı medyasını sil (gizlilik)
     if let (Some(pid), Some(ext)) = (job.provider_id.as_ref(), job.external_id.as_ref()) {
-        if ugc_costs::load_org_settings(&ctx.pool)
+        if ayzek_costs::load_org_settings(&ctx.pool)
             .await
             .map(|s| s.delete_provider_media)
             .unwrap_or(false)

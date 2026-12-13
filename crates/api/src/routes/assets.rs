@@ -8,14 +8,14 @@ use axum::extract::{Multipart, Path, Query, State};
 use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::Json;
+use ayzek_core::crypto::{constant_time_eq, hmac_hex};
+use ayzek_core::AppError;
+use ayzek_storage::ingest::IngestError;
+use ayzek_storage::{ingest_bytes, mirror_url, repo as assets, Asset, IngestOptions};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::HashMap;
-use ugc_core::crypto::{constant_time_eq, hmac_hex};
-use ugc_core::AppError;
-use ugc_storage::ingest::IngestError;
-use ugc_storage::{ingest_bytes, mirror_url, repo as assets, Asset, IngestOptions};
 use uuid::Uuid;
 
 #[derive(Serialize)]
@@ -171,7 +171,7 @@ pub async fn import_url(
     u.require_scope("assets:write")?;
     if !s.limiter.check(&format!("import:{}", u.id), 20.0, 20.0) {
         return Err(ApiError(AppError::Provider(
-            ugc_core::ProviderError::RateLimited("içe aktarma sınırı".into()),
+            ayzek_core::ProviderError::RateLimited("içe aktarma sınırı".into()),
         )));
     }
     let name = r
@@ -256,7 +256,7 @@ pub async fn delete(
 ) -> ApiResult<Json<Value>> {
     u.require_scope("assets:write")?;
     let a = load_for(&u, &s, id).await?;
-    ugc_storage::ingest::purge_asset(&s.jobs.storage, a.id)
+    ayzek_storage::ingest::purge_asset(&s.jobs.storage, a.id)
         .await
         .map_err(ingest_err)?;
     sqlx::query("INSERT INTO audit_log (actor_user_id, action, target_type, target_id) VALUES ($1,'asset.delete','asset',$2)").bind(u.id).bind(id.to_string()).execute(&s.pool).await?;

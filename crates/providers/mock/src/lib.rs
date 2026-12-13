@@ -5,6 +5,8 @@
 mod catalog;
 
 use async_trait::async_trait;
+use ayzek_core::provider::*;
+use ayzek_core::{ProviderError, Usd};
 use bytes::Bytes;
 use futures::stream::BoxStream;
 use serde_json::{json, Value};
@@ -12,8 +14,6 @@ use std::collections::{HashMap, HashSet};
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
-use ugc_core::provider::*;
-use ugc_core::{ProviderError, Usd};
 
 pub use catalog::mock_models;
 
@@ -75,16 +75,16 @@ impl MockProvider {
     pub async fn start(id: &str) -> MockProvider {
         let tmp = tempfile::tempdir().expect("tempdir");
         let dir = tmp.path().to_path_buf();
-        ugc_media::testgen::gen_image(&dir.join("image.png"), 320, 180)
+        ayzek_media::testgen::gen_image(&dir.join("image.png"), 320, 180)
             .await
             .expect("image");
-        ugc_media::testgen::gen_video(&dir.join("video.mp4"), 2.0, 320, 180, 30, true)
+        ayzek_media::testgen::gen_video(&dir.join("video.mp4"), 2.0, 320, 180, 30, true)
             .await
             .expect("video");
-        ugc_media::testgen::gen_video(&dir.join("video_silent.mp4"), 2.0, 180, 320, 30, false)
+        ayzek_media::testgen::gen_video(&dir.join("video_silent.mp4"), 2.0, 180, 320, 30, false)
             .await
             .expect("video");
-        ugc_media::testgen::gen_audio(&dir.join("audio.wav"), 3.0)
+        ayzek_media::testgen::gen_audio(&dir.join("audio.wav"), 3.0)
             .await
             .expect("audio");
 
@@ -245,7 +245,7 @@ async fn serve_media(dir: PathBuf, name: String) -> axum::response::Response {
             .and_then(|r| r.strip_suffix(".wav"))
             .and_then(|m| m.parse::<u64>().ok())
         {
-            if ugc_media::testgen::gen_audio(&path, ms as f64 / 1000.0)
+            if ayzek_media::testgen::gen_audio(&path, ms as f64 / 1000.0)
                 .await
                 .is_err()
             {

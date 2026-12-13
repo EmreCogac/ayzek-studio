@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 [package]
-name = "ugc-costs"
+name = "ayzek-costs"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
 [dependencies]
-ugc-core.workspace = true
+ayzek-core.workspace = true
 sqlx.workspace = true
 chrono.workspace = true
 uuid.workspace = true
@@ -20,7 +20,7 @@ tokio.workspace = true
 
 [dev-dependencies]
 tokio.workspace = true
-ugc-core={ workspace=true, features=["testkit"] }
+ayzek-core={ workspace=true, features=["testkit"] }
 
 [lints]
 workspace = true

@@ -3,11 +3,11 @@
 //! Üretim aksiyonları (SPEC 7): son kareden devam et, iki kare arası üret, uzat. Model **capability + özellik** ile registry'den seçilir.
 use crate::config::JobsCtx;
 use crate::create::{create_generation, CreateJob, CreatedJob};
+use ayzek_core::{AppError, AppResult};
+use ayzek_registry::canonical::build_field_map;
+use ayzek_registry::query::{self, ModelRow};
+use ayzek_storage::{ingest_bytes, Asset, IngestOptions};
 use serde_json::{json, Map, Value};
-use ugc_core::{AppError, AppResult};
-use ugc_registry::canonical::build_field_map;
-use ugc_registry::query::{self, ModelRow};
-use ugc_storage::{ingest_bytes, Asset, IngestOptions};
 use uuid::Uuid;
 
 /// Videonun son karesini görsel asset olarak çıkarır (`derived`; kütüphane listesinde görünmez, forma konabilir).
@@ -29,7 +29,7 @@ pub async fn extract_last_frame(ctx: &JobsCtx, user_id: Uuid, video: &Asset) -> 
         .await
         .map_err(AppError::internal)?;
     let out = tmp.path().join("last.png");
-    ugc_media::frames::last_frame(&src, &out)
+    ayzek_media::frames::last_frame(&src, &out)
         .await
         .map_err(|e| AppError::BadRequest(format!("son kare çıkarılamadı: {e}")))?;
     let png = tokio::fs::read(&out).await.map_err(AppError::internal)?;

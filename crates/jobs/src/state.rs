@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 //! Job durum geçişleri: tek fonksiyon; geçerlilik `JobStatus::can_transition`, olay + (flow) bildirimi aynı transaction'da.
+use ayzek_core::job::JobStatus;
+use ayzek_core::Usd;
 use serde_json::{json, Value};
 use sqlx::PgPool;
-use ugc_core::job::JobStatus;
-use ugc_core::Usd;
 use uuid::Uuid;
 
 #[derive(Debug, thiserror::Error)]
@@ -92,7 +92,7 @@ pub async fn transition(
                 "INSERT INTO tasks (id, kind, job_id, payload, dedupe_key, max_attempts) VALUES ($1,'flow_step',$2,$3,$4,10)
                  ON CONFLICT (dedupe_key) WHERE dedupe_key IS NOT NULL AND state IN ('ready','running') DO NOTHING",
             )
-            .bind(ugc_core::new_id())
+            .bind(ayzek_core::new_id())
             .bind(p)
             .bind(json!({"child": job_id}))
             .bind(format!("flow_step:{p}"))

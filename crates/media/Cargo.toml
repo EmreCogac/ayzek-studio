@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 [package]
-name = "ugc-media"
+name = "ayzek-media"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

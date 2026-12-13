@@ -3,6 +3,18 @@
 use axum::body::Body;
 use axum::http::{header, Method, Request, StatusCode};
 use axum::Router;
+use ayzek_api::hub::{EventHub, TicketStore};
+use ayzek_api::ratelimit::RateLimiter;
+use ayzek_api::{router, ApiConfig, AppState};
+use ayzek_core::crypto::MasterKey;
+use ayzek_core::provider::ProviderRegistry;
+use ayzek_core::testkit::TestDb;
+use ayzek_jobs::{JobsConfig, JobsCtx};
+use ayzek_provider_mock::MockProvider;
+use ayzek_registry::ui::UiOverrides;
+use ayzek_registry::{sync_provider, Overrides, SyncOptions};
+use ayzek_storage::ssrf::FetchPolicy;
+use ayzek_storage::{BlobStore, NoopGate, StorageConfig, StorageCtx};
 use http_body_util::BodyExt;
 use secrecy::SecretString;
 use serde_json::{json, Value};
@@ -10,18 +22,6 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tower::ServiceExt;
-use ugc_api::hub::{EventHub, TicketStore};
-use ugc_api::ratelimit::RateLimiter;
-use ugc_api::{router, ApiConfig, AppState};
-use ugc_core::crypto::MasterKey;
-use ugc_core::provider::ProviderRegistry;
-use ugc_core::testkit::TestDb;
-use ugc_jobs::{JobsConfig, JobsCtx};
-use ugc_provider_mock::MockProvider;
-use ugc_registry::ui::UiOverrides;
-use ugc_registry::{sync_provider, Overrides, SyncOptions};
-use ugc_storage::ssrf::FetchPolicy;
-use ugc_storage::{BlobStore, NoopGate, StorageConfig, StorageCtx};
 
 struct T {
     db: TestDb,
@@ -74,7 +74,7 @@ async fn setup() -> Option<T> {
     };
     let hook_calls: Arc<Mutex<Vec<Option<String>>>> = Arc::new(Mutex::new(vec![]));
     let hc = hook_calls.clone();
-    let mut hooks: HashMap<String, ugc_api::KeyHook> = HashMap::new();
+    let mut hooks: HashMap<String, ayzek_api::KeyHook> = HashMap::new();
     hooks.insert(
         "mock".into(),
         Arc::new(move |k: Option<SecretString>| {
@@ -184,7 +184,7 @@ async fn make_member(t: &T, owner: &str, email: &str) -> String {
 }
 
 fn multipart(name: &str, data: &[u8], field: &str) -> (String, Vec<u8>) {
-    let boundary = "----ugcboundary";
+    let boundary = "----ayzekboundary";
     let mut body = Vec::new();
     body.extend_from_slice(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{name}\"\r\nContent-Type: application/octet-stream\r\n\r\n").as_bytes());
     body.extend_from_slice(data);
@@ -508,7 +508,7 @@ async fn api_keys_work_with_scopes_and_cannot_administer() {
     .await;
     assert_eq!(st, StatusCode::OK, "{k}");
     let key = k["key"].as_str().unwrap().to_string();
-    assert!(key.starts_with("ugc_"));
+    assert!(key.starts_with("ayzek_"));
     let n: i64 = sqlx::query_scalar(
         "SELECT count(*) FROM api_keys WHERE position($1 in encode(key_hash,'escape')) > 0",
     )
@@ -694,7 +694,7 @@ async fn job_lifecycle_over_http_with_ownership_and_signed_content() {
         (StatusCode::OK, c["job_id"].clone(), json!(true))
     );
     let job_id = c["job_id"].as_str().unwrap().to_string();
-    ugc_jobs::worker::drain(&t.state.jobs, Duration::from_secs(20))
+    ayzek_jobs::worker::drain(&t.state.jobs, Duration::from_secs(20))
         .await
         .unwrap();
     let (_, _, j) = call(
@@ -969,7 +969,7 @@ async fn approval_flow_permissions_budgets_and_costs_over_http() {
         .0,
         StatusCode::OK
     );
-    ugc_jobs::worker::drain(&t.state.jobs, Duration::from_secs(20))
+    ayzek_jobs::worker::drain(&t.state.jobs, Duration::from_secs(20))
         .await
         .unwrap();
     let (_, _, j) = call(
@@ -1241,7 +1241,7 @@ async fn sse_stream_replays_missed_events_with_single_use_ticket() {
         Some(json!({"model_id": model_id, "raw":{"prompt":"x"}})),
     )
     .await;
-    ugc_jobs::worker::drain(&t.state.jobs, Duration::from_secs(20))
+    ayzek_jobs::worker::drain(&t.state.jobs, Duration::from_secs(20))
         .await
         .unwrap();
     let (st, _, tk) = call(
@@ -1466,7 +1466,7 @@ async fn scene_editor_project_render_and_generation_actions_over_http() {
         .0,
         StatusCode::NOT_FOUND
     );
-    ugc_jobs::worker::drain(&t.state.jobs, Duration::from_secs(60))
+    ayzek_jobs::worker::drain(&t.state.jobs, Duration::from_secs(60))
         .await
         .unwrap();
     let (_, _, rs) = call(
@@ -1535,7 +1535,7 @@ async fn scene_editor_project_render_and_generation_actions_over_http() {
     )
     .await;
     assert_eq!(st, StatusCode::BAD_REQUEST, "görsel uzatılamaz");
-    ugc_jobs::worker::drain(&t.state.jobs, Duration::from_secs(60))
+    ayzek_jobs::worker::drain(&t.state.jobs, Duration::from_secs(60))
         .await
         .unwrap();
     for j in [&b, &e] {

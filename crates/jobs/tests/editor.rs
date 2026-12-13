@@ -2,11 +2,11 @@
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 //! Faz 2 kabul testleri: sahne editörü render'ı + "son kareden devam", "iki kare arası", "uzat" (mock sağlayıcı + gerçek ffmpeg).
 mod common;
+use ayzek_core::AppError;
+use ayzek_jobs::editor::{actions, project, render};
+use ayzek_storage::repo as assets;
 use common::*;
 use serde_json::json;
-use ugc_core::AppError;
-use ugc_jobs::editor::{actions, project, render};
-use ugc_storage::repo as assets;
 
 macro_rules! env {
     () => {
@@ -62,7 +62,7 @@ async fn render_job_composes_scenes_with_transitions_and_result_is_reusable() {
         "yerel render sağlayıcı maliyeti yaratmaz"
     );
     // 6 sn − 0.5 − 0.5 = 5 sn (SPEC kabulü ±0.1)
-    let outs = ugc_jobs::repo::job_assets(&env.db.pool, job)
+    let outs = ayzek_jobs::repo::job_assets(&env.db.pool, job)
         .await
         .unwrap()
         .into_iter()
@@ -90,7 +90,7 @@ async fn render_job_composes_scenes_with_transitions_and_result_is_reusable() {
         (rs.len(), rs[0].output_asset_id, rs[0].profile.as_str()),
         (1, Some(out.id), "final")
     );
-    let evs = ugc_jobs::repo::events_for_job(&env.db.pool, job)
+    let evs = ayzek_jobs::repo::events_for_job(&env.db.pool, job)
         .await
         .unwrap();
     assert!(
@@ -111,7 +111,7 @@ async fn render_job_composes_scenes_with_transitions_and_result_is_reusable() {
     env.drain().await;
     let j2 = env.job(job2).await;
     assert_eq!(j2.status, "completed", "{:?}", j2.error_message);
-    let o2 = ugc_jobs::repo::job_assets(&env.db.pool, job2)
+    let o2 = ayzek_jobs::repo::job_assets(&env.db.pool, job2)
         .await
         .unwrap()
         .into_iter()
@@ -185,7 +185,7 @@ async fn render_fails_cleanly_when_a_source_asset_is_deleted() {
     let job = render::start_render(&env.ctx, env.user, p.id, "final")
         .await
         .unwrap();
-    ugc_storage::ingest::purge_asset(&env.ctx.storage, b.id)
+    ayzek_storage::ingest::purge_asset(&env.ctx.storage, b.id)
         .await
         .unwrap(); // iş çalışmadan sil
     env.drain().await;
@@ -246,7 +246,7 @@ async fn continue_from_last_frame_prefills_form_and_generation_works() {
 async fn between_frames_picks_a_last_frame_capable_model_only() {
     let env = env!();
     let a = env.upload("image.png").await;
-    let b = ugc_storage::ingest_bytes(
+    let b = ayzek_storage::ingest_bytes(
         &env.ctx.storage,
         bytes::Bytes::from(
             std::fs::read(env.mock.sample_path("image.png"))
@@ -255,7 +255,7 @@ async fn between_frames_picks_a_last_frame_capable_model_only() {
                 .chain(std::iter::empty())
                 .collect::<Vec<u8>>(),
         ),
-        ugc_storage::IngestOptions::upload("b.png", env.user),
+        ayzek_storage::IngestOptions::upload("b.png", env.user),
     )
     .await
     .unwrap();
@@ -371,13 +371,13 @@ async fn reconcile_requeues_lost_render_tasks() {
         .execute(&env.db.pool)
         .await
         .unwrap();
-    ugc_jobs::queue::enqueue(
+    ayzek_jobs::queue::enqueue(
         &env.db.pool,
-        ugc_jobs::queue::NewTask::now("reconcile", None).dedupe("reconcile"),
+        ayzek_jobs::queue::NewTask::now("reconcile", None).dedupe("reconcile"),
     )
     .await
     .unwrap();
-    ugc_jobs::worker::run_one(&env.ctx, "t", &["reconcile".into()])
+    ayzek_jobs::worker::run_one(&env.ctx, "t", &["reconcile".into()])
         .await
         .unwrap();
     env.drain().await;

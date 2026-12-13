@@ -6,12 +6,12 @@ use crate::config::JobsCtx;
 use crate::queue::{self, NewTask, Task};
 use crate::repo;
 use crate::state::{self, Patch};
+use ayzek_core::job::JobStatus;
+use ayzek_core::provider::{ProviderCost, ProviderPhase};
+use ayzek_core::{ProviderError, Usd};
+use ayzek_costs::{CostKind, NewCost};
 use chrono::Utc;
 use serde_json::{json, Value};
-use ugc_core::job::JobStatus;
-use ugc_core::provider::{ProviderCost, ProviderPhase};
-use ugc_core::{ProviderError, Usd};
-use ugc_costs::{CostKind, NewCost};
 
 pub async fn run(ctx: &JobsCtx, task: &Task) -> HResult {
     let Some(job_id) = task.job_id else {
@@ -185,7 +185,7 @@ async fn record_cost(
         ),
         _ => (Usd::ZERO, "none"),
     };
-    ugc_costs::insert_record(
+    ayzek_costs::insert_record(
         &ctx.pool,
         &NewCost {
             job_id: Some(job.id),

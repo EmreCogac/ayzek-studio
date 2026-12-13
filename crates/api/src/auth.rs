@@ -8,11 +8,11 @@ use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, Salt
 use argon2::Argon2;
 use axum::extract::FromRequestParts;
 use axum::http::request::Parts;
+use ayzek_core::AppError;
 use jsonwebtoken::{decode, encode, DecodingKey, EncodingKey, Header, Validation};
 use secrecy::ExposeSecret;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use ugc_core::AppError;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -121,9 +121,9 @@ pub async fn issue_refresh(
     user_id: Uuid,
     family: Option<Uuid>,
 ) -> Result<(String, Uuid), ApiError> {
-    let token = ugc_core::crypto::random_token(32);
-    let id = ugc_core::new_id();
-    let fam = family.unwrap_or_else(ugc_core::new_id);
+    let token = ayzek_core::crypto::random_token(32);
+    let id = ayzek_core::new_id();
+    let fam = family.unwrap_or_else(ayzek_core::new_id);
     sqlx::query("INSERT INTO refresh_tokens (id, user_id, family_id, token_hash, expires_at) VALUES ($1,$2,$3,$4, now() + make_interval(secs => $5))")
         .bind(id)
         .bind(user_id)
@@ -196,7 +196,7 @@ pub fn cookie_value(parts: &axum::http::HeaderMap, name: &str) -> Option<String>
         .map(|(_, v)| v.to_string())
 }
 
-/// Yeni platform API key'i: `ugc_<prefix8>_<secret>`. Düz metin yalnızca bir kez döner.
+/// Yeni platform API key'i: `ayzek_<prefix8>_<secret>`. Düz metin yalnızca bir kez döner.
 pub async fn create_api_key(
     state: &AppState,
     user_id: Uuid,
@@ -210,9 +210,9 @@ pub async fn create_api_key(
         }
     }
     let prefix = hex::encode(&Uuid::new_v4().as_bytes()[..4]);
-    let secret = ugc_core::crypto::random_token(24);
-    let full = format!("ugc_{prefix}_{secret}");
-    let id = ugc_core::new_id();
+    let secret = ayzek_core::crypto::random_token(24);
+    let full = format!("ayzek_{prefix}_{secret}");
+    let id = ayzek_core::new_id();
     sqlx::query("INSERT INTO api_keys (id, user_id, name, prefix, key_hash, scopes, expires_at) VALUES ($1,$2,$3,$4,$5,$6, CASE WHEN $7::bigint IS NULL THEN NULL ELSE now() + make_interval(days => $7::int) END)")
         .bind(id)
         .bind(user_id)
@@ -305,7 +305,7 @@ impl FromRequestParts<AppState> for AuthUser {
             .and_then(|v| v.to_str().ok())
             .ok_or_else(unauth)?;
         let token = h.strip_prefix("Bearer ").ok_or_else(unauth)?.trim();
-        let user = if let Some(rest) = token.strip_prefix("ugc_") {
+        let user = if let Some(rest) = token.strip_prefix("ayzek_") {
             let (prefix, secret) = rest.split_once('_').ok_or_else(unauth)?;
             let row: Option<(Uuid, Uuid, Vec<u8>, Vec<String>, bool, bool)> = sqlx::query_as("SELECT id, user_id, key_hash, scopes, revoked_at IS NOT NULL, COALESCE(expires_at < now(), false) FROM api_keys WHERE prefix = $1").bind(prefix).fetch_optional(&state.pool).await?;
             let (key_id, user_id, key_hash, scopes, revoked, expired) = row.ok_or_else(unauth)?;
@@ -323,7 +323,7 @@ impl FromRequestParts<AppState> for AuthUser {
         };
         if !state.limiter.check(&format!("u:{}", user.id), 240.0, 240.0) {
             return Err(ApiError(AppError::Provider(
-                ugc_core::ProviderError::RateLimited("istek sınırı aşıldı".into()),
+                ayzek_core::ProviderError::RateLimited("istek sınırı aşıldı".into()),
             )));
         }
         Ok(user)

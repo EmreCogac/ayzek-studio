@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 [package]
-name = "ugc-app"
+name = "ayzek-app"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,15 +9,15 @@ publish.workspace = true
 
 [dependencies]
 axum.workspace = true
-ugc-core.workspace = true
-ugc-api.workspace = true
-ugc-jobs.workspace = true
-ugc-registry.workspace = true
-ugc-storage.workspace = true
-ugc-costs.workspace = true
-ugc-media.workspace = true
-ugc-provider-mock.workspace = true
-ugc-provider-muapi.workspace = true
+ayzek-core.workspace = true
+ayzek-api.workspace = true
+ayzek-jobs.workspace = true
+ayzek-registry.workspace = true
+ayzek-storage.workspace = true
+ayzek-costs.workspace = true
+ayzek-media.workspace = true
+ayzek-provider-mock.workspace = true
+ayzek-provider-muapi.workspace = true
 tokio.workspace = true
 sqlx.workspace = true
 clap.workspace = true
@@ -41,5 +41,5 @@ url.workspace = true
 workspace = true
 
 [[bin]]
-name = "ugc-app"
+name = "ayzek-app"
 path = "src/main.rs"

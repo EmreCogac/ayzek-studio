@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
+use ayzek_core::Usd;
 use chrono::{DateTime, Datelike, Duration, TimeZone, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::{FromRow, PgPool};
-use ugc_core::Usd;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -61,7 +61,7 @@ fn s(v: &impl Serialize) -> String {
 
 pub async fn create(pool: &PgPool, b: &NewBudget) -> Result<Budget, sqlx::Error> {
     sqlx::query_as::<_, Budget>("INSERT INTO budgets (id, scope, scope_key, period, limit_usd_micro, mode) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, scope, scope_key, period, limit_usd_micro, mode, active")
-        .bind(ugc_core::new_id())
+        .bind(ayzek_core::new_id())
         .bind(s(&b.scope))
         .bind(&b.scope_key)
         .bind(s(&b.period))

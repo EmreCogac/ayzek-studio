@@ -42,7 +42,7 @@ pub async fn metrics(State(s): State<AppState>, headers: HeaderMap) -> impl Into
             .get(header::AUTHORIZATION)
             .and_then(|v| v.to_str().ok())
             .and_then(|v| v.strip_prefix("Bearer "))
-            .map(|t| ugc_core::crypto::constant_time_eq(t, tok.expose_secret()))
+            .map(|t| ayzek_core::crypto::constant_time_eq(t, tok.expose_secret()))
             .unwrap_or(false);
         if !ok {
             return (StatusCode::UNAUTHORIZED, String::new());

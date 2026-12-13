@@ -2,6 +2,9 @@
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 use crate::hub::{EventHub, TicketStore};
 use crate::ratelimit::RateLimiter;
+use ayzek_core::crypto::MasterKey;
+use ayzek_jobs::JobsCtx;
+use ayzek_registry::ui::UiOverrides;
 use metrics_exporter_prometheus::PrometheusHandle;
 use secrecy::SecretString;
 use sqlx::PgPool;
@@ -9,9 +12,6 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
-use ugc_core::crypto::MasterKey;
-use ugc_jobs::JobsCtx;
-use ugc_registry::ui::UiOverrides;
 
 /// Sağlayıcı anahtarı değişince (admin panel) sağlayıcı nesnesine uygulayan kanca.
 pub type KeyHook = Arc<dyn Fn(Option<SecretString>) + Send + Sync>;

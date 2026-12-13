@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 //! Kategori + girdi alanları + override'lardan capability, trait ve kalite katmanı çıkarımı (ADR-0003 §3.3–3.4).
 use crate::overrides::ModelOverride;
-use ugc_core::capability::{Capability, CapabilityTraits, QualityTier};
-use ugc_core::provider::ModelSummary;
+use ayzek_core::capability::{Capability, CapabilityTraits, QualityTier};
+use ayzek_core::provider::ModelSummary;
 
 const IMAGE_FIELDS: &[&str] = &[
     "image_url",

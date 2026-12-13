@@ -7,11 +7,11 @@
 //! kendi depomuza aynalar (SSRF korumalı) ve job `completed` olur. Yeniden çalıştırmak güvenlidir
 //! (`idempotency_key = legacy:<id>`).
 use anyhow::{bail, Context, Result};
+use ayzek_jobs::queue::{self, NewTask};
 use chrono::{DateTime, NaiveDateTime, Utc};
 use serde_json::{json, Value};
 use sqlx::PgPool;
 use std::collections::HashMap;
-use ugc_jobs::queue::{self, NewTask};
 use uuid::Uuid;
 
 /// `COPY public."Creation" (...) FROM stdin;` bloğunu satır sözlüklerine ayırır.
@@ -141,7 +141,7 @@ pub async fn run(pool: &PgPool, file: &str) -> Result<()> {
             .chars()
             .take(80)
             .collect();
-        let job_id = ugc_core::new_id();
+        let job_id = ayzek_core::new_id();
         let mut tx = pool.begin().await?;
         let res = sqlx::query(
             "INSERT INTO jobs (id, user_id, kind, title, billing_job_id, capability, provider_id, provider_model_id, model_name,

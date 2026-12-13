@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
--- SPDX-FileCopyrightText: 2026 ugc-studio contributors
+-- SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 -- Faz 2: sahne editörü (ADR-0012). Geçişler "sonraki sahneye" sütunlarında tutulur (yetim geçiş olamaz).
 
 CREATE TABLE edit_projects (

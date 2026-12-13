@@ -118,7 +118,7 @@ impl RawConfig {
         if self.hook_secret.len() < 16 {
             bail!("HOOK_SECRET en az 16 karakter olmalı");
         }
-        ugc_core::crypto::MasterKey::from_base64(&self.app_master_key)
+        ayzek_core::crypto::MasterKey::from_base64(&self.app_master_key)
             .map_err(|e| anyhow::anyhow!("APP_MASTER_KEY: {e}"))?;
         if self.storage_backend == "s3"
             && (self.s3_bucket.is_empty()
@@ -167,7 +167,7 @@ mod tests {
             bind: d_bind(),
             public_base_url: String::new(),
             app_master_key: secrecy::ExposeSecret::expose_secret(
-                &ugc_core::crypto::MasterKey::random().to_base64(),
+                &ayzek_core::crypto::MasterKey::random().to_base64(),
             )
             .to_string(),
             app_master_key_new: String::new(),

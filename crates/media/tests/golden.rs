@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 //! Golden render testleri: klipler `lavfi` ile testte üretilir (repoda binary yok); sonuçlar ffprobe ile doğrulanır.
+use ayzek_media::probe::probe;
+use ayzek_media::render::render;
+use ayzek_media::spec::{MusicSpec, OutputSpec, OverlaySpec, RenderSpec, SceneSpec};
+use ayzek_media::testgen::{gen_audio, gen_video};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
-use ugc_media::probe::probe;
-use ugc_media::render::render;
-use ugc_media::spec::{MusicSpec, OutputSpec, OverlaySpec, RenderSpec, SceneSpec};
-use ugc_media::testgen::{gen_audio, gen_video};
 
 fn scene(path: &Path, t: &str, ms: i64) -> SceneSpec {
     SceneSpec {
@@ -41,8 +41,8 @@ fn spec(scenes: Vec<SceneSpec>) -> RenderSpec {
 async fn run(
     spec: &RenderSpec,
 ) -> (
-    ugc_media::probe::MediaInfo,
-    ugc_media::render::RenderOutput,
+    ayzek_media::probe::MediaInfo,
+    ayzek_media::render::RenderOutput,
     tempfile::TempDir,
 ) {
     let dir = tempfile::tempdir().unwrap();
@@ -198,7 +198,7 @@ async fn text_overlay_renders_when_a_font_is_available() {
     std::fs::create_dir_all(&work).unwrap();
     match render(&s, &work, &dir.path().join("o.mp4"), &|_| {}).await {
         Ok(r) => close(Some(r.duration_ms), 2_000, 150),
-        Err(ugc_media::MediaError::Invalid(m)) if m.contains("yazı tipi") => {
+        Err(ayzek_media::MediaError::Invalid(m)) if m.contains("yazı tipi") => {
             eprintln!("font yok — metin katmanı testi atlandı")
         }
         Err(e) => panic!("{e}"),
@@ -226,7 +226,7 @@ async fn invalid_inputs_are_rejected_before_running_ffmpeg() {
     .is_err());
     // görsel sahne olarak eklenemez
     let img = src.path().join("i.png");
-    ugc_media::testgen::gen_image(&img, 64, 64).await.unwrap();
+    ayzek_media::testgen::gen_image(&img, 64, 64).await.unwrap();
     assert!(render(
         &spec(vec![scene(&img, "none", 0)]),
         dir.path(),

@@ -50,7 +50,7 @@ pub struct TicketStore {
 
 impl TicketStore {
     pub fn issue(&self, user: Uuid) -> String {
-        let t = ugc_core::crypto::random_token(24);
+        let t = ayzek_core::crypto::random_token(24);
         let mut m = self.m.lock().unwrap();
         m.retain(|_, (_, at)| at.elapsed().as_secs() < 60);
         m.insert(t.clone(), (user, Instant::now()));

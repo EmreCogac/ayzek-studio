@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 #![allow(dead_code)]
+use ayzek_core::provider::ProviderRegistry;
+use ayzek_core::testkit::TestDb;
+use ayzek_jobs::{create_generation, CreateJob, CreatedJob, JobsConfig, JobsCtx};
+use ayzek_provider_mock::MockProvider;
+use ayzek_registry::query::{self, ModelRow};
+use ayzek_registry::{sync_provider, Overrides, SyncOptions};
+use ayzek_storage::ssrf::FetchPolicy;
+use ayzek_storage::{BlobStore, IngestOptions, NoopGate, StorageConfig, StorageCtx};
 use bytes::Bytes;
 use secrecy::SecretString;
 use serde_json::{json, Map, Value};
 use std::sync::Arc;
 use std::time::Duration;
-use ugc_core::provider::ProviderRegistry;
-use ugc_core::testkit::TestDb;
-use ugc_jobs::{create_generation, CreateJob, CreatedJob, JobsConfig, JobsCtx};
-use ugc_provider_mock::MockProvider;
-use ugc_registry::query::{self, ModelRow};
-use ugc_registry::{sync_provider, Overrides, SyncOptions};
-use ugc_storage::ssrf::FetchPolicy;
-use ugc_storage::{BlobStore, IngestOptions, NoopGate, StorageConfig, StorageCtx};
 use uuid::Uuid;
 
 pub struct Env {
@@ -102,9 +102,9 @@ impl Env {
             .unwrap_or_else(|| panic!("model yok: {name}"))
     }
 
-    pub async fn upload(&self, sample: &str) -> ugc_storage::Asset {
+    pub async fn upload(&self, sample: &str) -> ayzek_storage::Asset {
         let data: Bytes = self.mock.sample_bytes(sample);
-        ugc_storage::ingest_bytes(
+        ayzek_storage::ingest_bytes(
             &self.ctx.storage,
             data,
             IngestOptions::upload(sample, self.user),
@@ -113,7 +113,11 @@ impl Env {
         .unwrap()
     }
 
-    pub async fn create(&self, model: &str, raw: Value) -> Result<CreatedJob, ugc_core::AppError> {
+    pub async fn create(
+        &self,
+        model: &str,
+        raw: Value,
+    ) -> Result<CreatedJob, ayzek_core::AppError> {
         let m = self.model(model).await;
         create_generation(
             &self.ctx,
@@ -131,7 +135,7 @@ impl Env {
         &self,
         model: &str,
         canonical: Value,
-    ) -> Result<CreatedJob, ugc_core::AppError> {
+    ) -> Result<CreatedJob, ayzek_core::AppError> {
         let m = self.model(model).await;
         create_generation(
             &self.ctx,
@@ -146,20 +150,20 @@ impl Env {
     }
 
     pub async fn drain(&self) {
-        ugc_jobs::worker::drain(&self.ctx, Duration::from_secs(20))
+        ayzek_jobs::worker::drain(&self.ctx, Duration::from_secs(20))
             .await
             .unwrap();
     }
 
-    pub async fn job(&self, id: Uuid) -> ugc_jobs::repo::JobRow {
-        ugc_jobs::repo::get(&self.db.pool, id)
+    pub async fn job(&self, id: Uuid) -> ayzek_jobs::repo::JobRow {
+        ayzek_jobs::repo::get(&self.db.pool, id)
             .await
             .unwrap()
             .unwrap()
     }
 
     pub async fn statuses(&self, id: Uuid) -> Vec<String> {
-        ugc_jobs::repo::events_for_job(&self.db.pool, id)
+        ayzek_jobs::repo::events_for_job(&self.db.pool, id)
             .await
             .unwrap()
             .into_iter()

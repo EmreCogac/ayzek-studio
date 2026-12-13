@@ -24,7 +24,7 @@ pub fn canonical_json(v: &Value) -> String {
 }
 
 pub fn hash_json(v: &Value) -> String {
-    ugc_core::sha256_hex(canonical_json(v).as_bytes())
+    ayzek_core::sha256_hex(canonical_json(v).as_bytes())
 }
 
 #[cfg(test)]

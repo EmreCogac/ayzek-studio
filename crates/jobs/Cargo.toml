@@ -1,18 +1,18 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 [package]
-name = "ugc-jobs"
+name = "ayzek-jobs"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
 [dependencies]
-ugc-core.workspace = true
-ugc-registry.workspace = true
-ugc-storage.workspace = true
-ugc-costs.workspace = true
-ugc-media.workspace = true
+ayzek-core.workspace = true
+ayzek-registry.workspace = true
+ayzek-storage.workspace = true
+ayzek-costs.workspace = true
+ayzek-media.workspace = true
 sqlx.workspace = true
 tokio.workspace = true
 serde.workspace = true
@@ -39,15 +39,15 @@ hex.workspace = true
 rand.workspace = true
 
 [dev-dependencies]
-ugc-provider-muapi.workspace = true
+ayzek-provider-muapi.workspace = true
 wiremock.workspace = true
-ugc-storage.workspace = true
+ayzek-storage.workspace = true
 bytes.workspace = true
 http.workspace = true
 futures.workspace = true
 secrecy.workspace = true
-ugc-core={ workspace=true, features=["testkit"] }
-ugc-provider-mock.workspace = true
+ayzek-core={ workspace=true, features=["testkit"] }
+ayzek-provider-mock.workspace = true
 tokio.workspace = true
 tempfile.workspace = true
 

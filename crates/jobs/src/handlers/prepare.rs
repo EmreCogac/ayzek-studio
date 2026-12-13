@@ -7,15 +7,15 @@ use crate::create::media_fields;
 use crate::queue::{self, NewTask, Task};
 use crate::repo;
 use crate::state::{self, Patch};
+use ayzek_core::job::JobStatus;
+use ayzek_core::provider::{MediaSource, Provider, SubmitRequest};
+use ayzek_core::ProviderError;
+use ayzek_registry::query;
+use ayzek_registry::validate::validate_input;
+use ayzek_storage::repo as assets;
 use chrono::Utc;
 use serde_json::{json, Value};
 use std::time::Instant;
-use ugc_core::job::JobStatus;
-use ugc_core::provider::{MediaSource, Provider, SubmitRequest};
-use ugc_core::ProviderError;
-use ugc_registry::query;
-use ugc_registry::validate::validate_input;
-use ugc_storage::repo as assets;
 use uuid::Uuid;
 
 /// Asset → sağlayıcı URL'si (önbellekli; yoksa yükle). Limit aşımında görsel küçültülür.
@@ -57,7 +57,7 @@ pub async fn provider_url_for(
             tokio::fs::write(&src, &data)
                 .await
                 .map_err(|e| ProviderError::InvalidInput(e.to_string()))?;
-            let ok = ugc_media::thumbnail::shrink_image(&src, &out, limit)
+            let ok = ayzek_media::thumbnail::shrink_image(&src, &out, limit)
                 .await
                 .map_err(|e| ProviderError::InvalidInput(e.to_string()))?;
             if !ok {

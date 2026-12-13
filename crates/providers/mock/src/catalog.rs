@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 //! Mock sağlayıcının kataloğu: muapi'nin gerçek şema biçimini (normalize edilmiş) taklit eder.
+use ayzek_core::provider::{ModelDescriptor, ModelSummary};
+use ayzek_core::Usd;
 use serde_json::{json, Value};
-use ugc_core::provider::{ModelDescriptor, ModelSummary};
-use ugc_core::Usd;
 
 fn m(
     name: &str,

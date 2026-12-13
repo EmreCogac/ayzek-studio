@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 //! `config/model-overrides/*.yml`: koda yalnızca kanonik eşleme/capability override'ları girer (SPEC 12.2).
+use ayzek_core::capability::{Capability, CapabilityTraits};
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::path::Path;
-use ugc_core::capability::{Capability, CapabilityTraits};
 
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct TraitsPatch {

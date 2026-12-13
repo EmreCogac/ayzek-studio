@@ -5,6 +5,15 @@ mod config;
 mod legacy_import;
 
 use anyhow::{Context, Result};
+use ayzek_api::{ApiConfig, AppState, KeyHook};
+use ayzek_core::crypto::MasterKey;
+use ayzek_core::provider::ProviderRegistry;
+use ayzek_jobs::{JobsConfig, JobsCtx};
+use ayzek_provider_muapi::{MuapiConfig, MuapiProvider};
+use ayzek_registry::ui::UiOverrides;
+use ayzek_registry::Overrides;
+use ayzek_storage::ssrf::FetchPolicy;
+use ayzek_storage::{BlobStore, NoopGate, StorageConfig, StorageCtx};
 use chrono::{DateTime, Utc};
 use clap::{Parser, ValueEnum};
 use secrecy::SecretString;
@@ -14,15 +23,6 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::watch;
-use ugc_api::{ApiConfig, AppState, KeyHook};
-use ugc_core::crypto::MasterKey;
-use ugc_core::provider::ProviderRegistry;
-use ugc_jobs::{JobsConfig, JobsCtx};
-use ugc_provider_muapi::{MuapiConfig, MuapiProvider};
-use ugc_registry::ui::UiOverrides;
-use ugc_registry::Overrides;
-use ugc_storage::ssrf::FetchPolicy;
-use ugc_storage::{BlobStore, NoopGate, StorageConfig, StorageCtx};
 
 #[derive(Copy, Clone, Debug, ValueEnum, PartialEq, Eq)]
 enum Role {
@@ -37,12 +37,12 @@ enum Role {
 
 #[derive(Parser)]
 #[command(
-    name = "ugc-app",
+    name = "ayzek-app",
     version,
     about = "ayzek-studio: sağlayıcı-bağımsız AI medya platformu"
 )]
 struct Cli {
-    #[arg(long, env = "UGC_ROLE", value_enum, default_value = "all")]
+    #[arg(long, env = "AYZEK_ROLE", value_enum, default_value = "all")]
     role: Role,
     /// `import-legacy` rolü için eski panelin pg_dump .sql dosyası
     #[arg(long)]
@@ -142,9 +142,9 @@ async fn sync_keys(
                 // Panelden yeni anahtar girildiğinde ilk katalog senkronu hemen başlasın: api'nin
                 // eklediği görev, anahtar bu sürece ulaşmadan koşup atlanmış olabilir.
                 if sync_on_change {
-                    let _ = ugc_jobs::queue::enqueue(
+                    let _ = ayzek_jobs::queue::enqueue(
                         pool,
-                        ugc_jobs::queue::NewTask::now("sync_catalog", None)
+                        ayzek_jobs::queue::NewTask::now("sync_catalog", None)
                             .payload(
                                 serde_json::json!({"provider": pid, "force": false, "once": true}),
                             )
@@ -225,7 +225,7 @@ async fn main() -> Result<()> {
         tracing::warn!(
             "ENABLE_MOCK_PROVIDER açık: sahte sağlayıcı kayıtlı (yalnızca demo/geliştirme)"
         );
-        let mock = ugc_provider_mock::MockProvider::start("mock").await;
+        let mock = ayzek_provider_mock::MockProvider::start("mock").await;
         mock_host = Some(mock.host_port());
         registry.register(Arc::new(mock));
     }
@@ -331,7 +331,7 @@ async fn main() -> Result<()> {
 
     if matches!(cli.role, Role::Worker | Role::All) {
         let id = format!("worker-{}", uuid::Uuid::new_v4().simple());
-        handles.push(tokio::spawn(ugc_jobs::worker::run_worker(
+        handles.push(tokio::spawn(ayzek_jobs::worker::run_worker(
             jobs.clone(),
             id,
             stop_rx.clone(),
@@ -360,7 +360,7 @@ async fn main() -> Result<()> {
             key_hooks: hooks.clone(),
             limiter: Arc::new(Default::default()),
             tickets: Arc::new(Default::default()),
-            hub: ugc_api::hub::EventHub::start(pool.clone()),
+            hub: ayzek_api::hub::EventHub::start(pool.clone()),
             metrics,
             web_dir: cfg.web_dir(),
         };
@@ -368,7 +368,7 @@ async fn main() -> Result<()> {
             .await
             .with_context(|| format!("{} dinlenemedi", cfg.bind))?;
         tracing::info!(bind = %cfg.bind, web = state.web_dir.is_some(), "API dinleniyor");
-        let app = ugc_api::router(state);
+        let app = ayzek_api::router(state);
         let mut stop = stop_rx.clone();
         handles.push(tokio::spawn(async move {
             let _ = axum::serve(listener, app)

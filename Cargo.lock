@@ -296,6 +296,272 @@ dependencies = [
 ]
 
 [[package]]
+name = "ayzek-api"
+version = "0.1.0"
+dependencies = [
+ "argon2",
+ "async-stream",
+ "async-trait",
+ "axum",
+ "ayzek-core",
+ "ayzek-costs",
+ "ayzek-jobs",
+ "ayzek-media",
+ "ayzek-provider-mock",
+ "ayzek-registry",
+ "ayzek-storage",
+ "base64 0.22.1",
+ "bytes",
+ "chrono",
+ "futures",
+ "hex",
+ "http",
+ "http-body-util",
+ "jsonwebtoken",
+ "metrics",
+ "metrics-exporter-prometheus",
+ "rand 0.8.8",
+ "secrecy",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sqlx",
+ "subtle",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-stream",
+ "tower",
+ "tower-http",
+ "tracing",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "ayzek-app"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "ayzek-api",
+ "ayzek-core",
+ "ayzek-costs",
+ "ayzek-jobs",
+ "ayzek-media",
+ "ayzek-provider-mock",
+ "ayzek-provider-muapi",
+ "ayzek-registry",
+ "ayzek-storage",
+ "base64 0.22.1",
+ "chrono",
+ "clap",
+ "config",
+ "metrics",
+ "metrics-exporter-prometheus",
+ "object_store",
+ "secrecy",
+ "serde",
+ "serde_json",
+ "serde_norway",
+ "sqlx",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "ayzek-core"
+version = "0.1.0"
+dependencies = [
+ "aes-gcm",
+ "async-trait",
+ "base64 0.22.1",
+ "bytes",
+ "chrono",
+ "futures",
+ "hex",
+ "hmac",
+ "http",
+ "rand 0.8.8",
+ "secrecy",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sqlx",
+ "subtle",
+ "thiserror 2.0.21",
+ "tokio",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "ayzek-costs"
+version = "0.1.0"
+dependencies = [
+ "ayzek-core",
+ "chrono",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "ayzek-jobs"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "ayzek-core",
+ "ayzek-costs",
+ "ayzek-media",
+ "ayzek-provider-mock",
+ "ayzek-provider-muapi",
+ "ayzek-registry",
+ "ayzek-storage",
+ "base64 0.22.1",
+ "bytes",
+ "chrono",
+ "futures",
+ "hex",
+ "hmac",
+ "http",
+ "jsonschema",
+ "metrics",
+ "rand 0.8.8",
+ "secrecy",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sqlx",
+ "subtle",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "url",
+ "uuid",
+ "wiremock",
+]
+
+[[package]]
+name = "ayzek-media"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+]
+
+[[package]]
+name = "ayzek-provider-mock"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "ayzek-core",
+ "ayzek-media",
+ "bytes",
+ "chrono",
+ "futures",
+ "http",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "ayzek-provider-muapi"
+version = "0.1.0"
+dependencies = [
+ "async-stream",
+ "async-trait",
+ "ayzek-core",
+ "bytes",
+ "chrono",
+ "futures",
+ "http",
+ "jsonschema",
+ "regex",
+ "reqwest 0.12.28",
+ "secrecy",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+ "tracing",
+ "url",
+ "wiremock",
+]
+
+[[package]]
+name = "ayzek-registry"
+version = "0.1.0"
+dependencies = [
+ "ayzek-core",
+ "ayzek-provider-mock",
+ "chrono",
+ "futures",
+ "hex",
+ "jsonschema",
+ "regex",
+ "serde",
+ "serde_json",
+ "serde_norway",
+ "sha2",
+ "sqlx",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "ayzek-storage"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "ayzek-core",
+ "ayzek-media",
+ "base64 0.22.1",
+ "bytes",
+ "chrono",
+ "futures",
+ "hex",
+ "hmac",
+ "http",
+ "infer",
+ "object_store",
+ "reqwest 0.12.28",
+ "secrecy",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sqlx",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "url",
+ "uuid",
+]
+
+[[package]]
 name = "base64"
 version = "0.22.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2108,9 +2374,9 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.18"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c938015719552d665fd0553b90d96cd7ff58e83e4c061ca99e6bb78865a72752"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pkcs1"
@@ -2843,9 +3109,9 @@ checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
 
 [[package]]
 name = "serde"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
+checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
 dependencies = [
  "serde_core",
  "serde_derive",
@@ -2853,18 +3119,18 @@ dependencies = [
 
 [[package]]
 name = "serde_core"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
+checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
 dependencies = [
  "serde_derive",
 ]
 
 [[package]]
 name = "serde_derive"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2873,9 +3139,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.154"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",
@@ -3674,272 +3940,6 @@ name = "typenum"
 version = "1.20.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
-
-[[package]]
-name = "ugc-api"
-version = "0.1.0"
-dependencies = [
- "argon2",
- "async-stream",
- "async-trait",
- "axum",
- "base64 0.22.1",
- "bytes",
- "chrono",
- "futures",
- "hex",
- "http",
- "http-body-util",
- "jsonwebtoken",
- "metrics",
- "metrics-exporter-prometheus",
- "rand 0.8.8",
- "secrecy",
- "serde",
- "serde_json",
- "sha2",
- "sqlx",
- "subtle",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-stream",
- "tower",
- "tower-http",
- "tracing",
- "ugc-core",
- "ugc-costs",
- "ugc-jobs",
- "ugc-media",
- "ugc-provider-mock",
- "ugc-registry",
- "ugc-storage",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "ugc-app"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "axum",
- "base64 0.22.1",
- "chrono",
- "clap",
- "config",
- "metrics",
- "metrics-exporter-prometheus",
- "object_store",
- "secrecy",
- "serde",
- "serde_json",
- "serde_norway",
- "sqlx",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "ugc-api",
- "ugc-core",
- "ugc-costs",
- "ugc-jobs",
- "ugc-media",
- "ugc-provider-mock",
- "ugc-provider-muapi",
- "ugc-registry",
- "ugc-storage",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "ugc-core"
-version = "0.1.0"
-dependencies = [
- "aes-gcm",
- "async-trait",
- "base64 0.22.1",
- "bytes",
- "chrono",
- "futures",
- "hex",
- "hmac",
- "http",
- "rand 0.8.8",
- "secrecy",
- "serde",
- "serde_json",
- "sha2",
- "sqlx",
- "subtle",
- "thiserror 2.0.21",
- "tokio",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "ugc-costs"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "serde",
- "serde_json",
- "sqlx",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "ugc-core",
- "uuid",
-]
-
-[[package]]
-name = "ugc-jobs"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "base64 0.22.1",
- "bytes",
- "chrono",
- "futures",
- "hex",
- "hmac",
- "http",
- "jsonschema",
- "metrics",
- "rand 0.8.8",
- "secrecy",
- "serde",
- "serde_json",
- "sha2",
- "sqlx",
- "subtle",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-util",
- "tracing",
- "ugc-core",
- "ugc-costs",
- "ugc-media",
- "ugc-provider-mock",
- "ugc-provider-muapi",
- "ugc-registry",
- "ugc-storage",
- "url",
- "uuid",
- "wiremock",
-]
-
-[[package]]
-name = "ugc-media"
-version = "0.1.0"
-dependencies = [
- "proptest",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
-]
-
-[[package]]
-name = "ugc-provider-mock"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "axum",
- "bytes",
- "chrono",
- "futures",
- "http",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "tracing",
- "ugc-core",
- "ugc-media",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "ugc-provider-muapi"
-version = "0.1.0"
-dependencies = [
- "async-stream",
- "async-trait",
- "bytes",
- "chrono",
- "futures",
- "http",
- "jsonschema",
- "regex",
- "reqwest 0.12.28",
- "secrecy",
- "serde",
- "serde_json",
- "sha2",
- "tokio",
- "tracing",
- "ugc-core",
- "url",
- "wiremock",
-]
-
-[[package]]
-name = "ugc-registry"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "futures",
- "hex",
- "jsonschema",
- "regex",
- "serde",
- "serde_json",
- "serde_norway",
- "sha2",
- "sqlx",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "ugc-core",
- "ugc-provider-mock",
- "uuid",
-]
-
-[[package]]
-name = "ugc-storage"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "axum",
- "base64 0.22.1",
- "bytes",
- "chrono",
- "futures",
- "hex",
- "hmac",
- "http",
- "infer",
- "object_store",
- "reqwest 0.12.28",
- "secrecy",
- "serde",
- "serde_json",
- "sha2",
- "sqlx",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "ugc-core",
- "ugc-media",
- "url",
- "uuid",
-]
 
 [[package]]
 name = "unarray"

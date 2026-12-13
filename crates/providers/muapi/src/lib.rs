@@ -5,6 +5,8 @@ pub mod parse;
 pub mod schema;
 
 use async_trait::async_trait;
+use ayzek_core::provider::*;
+use ayzek_core::{ProviderError, Usd};
 use futures::stream::BoxStream;
 use futures::StreamExt;
 use reqwest::{Method, RequestBuilder, Response, StatusCode};
@@ -13,8 +15,6 @@ use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
-use ugc_core::provider::*;
-use ugc_core::{ProviderError, Usd};
 
 pub const PROVIDER_ID: &str = "muapi";
 

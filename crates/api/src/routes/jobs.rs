@@ -10,14 +10,14 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::response::IntoResponse;
 use axum::Json;
+use ayzek_core::AppError;
+use ayzek_jobs::repo::{self, JobFilter, JobRow};
+use ayzek_storage::Asset;
 use futures::Stream;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use std::convert::Infallible;
 use std::time::Duration;
-use ugc_core::AppError;
-use ugc_jobs::repo::{self, JobFilter, JobRow};
-use ugc_storage::Asset;
 use uuid::Uuid;
 
 #[derive(Serialize)]
@@ -35,7 +35,7 @@ async fn attach(s: &AppState, jobs: Vec<JobRow>) -> ApiResult<Vec<JobView>> {
         let pairs: Vec<(Uuid, String, Uuid)> = sqlx::query_as("SELECT job_id, direction, asset_id FROM job_assets WHERE job_id = ANY($1) ORDER BY direction, role, position").bind(&ids).fetch_all(&s.pool).await?;
         let mut out = Vec::new();
         for (j, d, a) in pairs {
-            if let Some(asset) = ugc_storage::repo::get(&s.pool, a).await? {
+            if let Some(asset) = ayzek_storage::repo::get(&s.pool, a).await? {
                 out.push((j, d, asset));
             }
         }
@@ -99,16 +99,16 @@ pub async fn create(
     u.require_scope("jobs:write")?;
     if !s.limiter.check(&format!("jobs:{}", u.id), 30.0, 30.0) {
         return Err(ApiError(AppError::Provider(
-            ugc_core::ProviderError::RateLimited("üretim isteği sınırı".into()),
+            ayzek_core::ProviderError::RateLimited("üretim isteği sınırı".into()),
         )));
     }
     let idem = headers
         .get("idempotency-key")
         .and_then(|v| v.to_str().ok())
         .map(|k| k.chars().take(200).collect::<String>());
-    let c = ugc_jobs::create_generation(
+    let c = ayzek_jobs::create_generation(
         &s.jobs,
-        ugc_jobs::CreateJob {
+        ayzek_jobs::CreateJob {
             user_id: u.id,
             model_id: r.model_id,
             canonical: r.canonical,
@@ -209,7 +209,7 @@ pub async fn cancel(
 ) -> ApiResult<Json<Value>> {
     u.require_scope("jobs:write")?;
     load(&u, &s, id).await?;
-    ugc_jobs::actions::cancel_job(&s.jobs, id, u.id).await?;
+    ayzek_jobs::actions::cancel_job(&s.jobs, id, u.id).await?;
     Ok(Json(json!({"ok": true})))
 }
 
@@ -220,7 +220,7 @@ pub async fn retry(
 ) -> ApiResult<(StatusCode, Json<Value>)> {
     u.require_scope("jobs:write")?;
     load(&u, &s, id).await?;
-    let c = ugc_jobs::actions::retry_job(&s.jobs, id, u.id).await?;
+    let c = ayzek_jobs::actions::retry_job(&s.jobs, id, u.id).await?;
     Ok((
         StatusCode::CREATED,
         Json(
@@ -236,7 +236,7 @@ pub async fn approve(
     Path(id): Path<Uuid>,
 ) -> ApiResult<Json<Value>> {
     u.require_admin()?;
-    ugc_jobs::actions::decide_approval(&s.jobs, id, u.id, true).await?;
+    ayzek_jobs::actions::decide_approval(&s.jobs, id, u.id, true).await?;
     Ok(Json(json!({"ok": true})))
 }
 
@@ -246,7 +246,7 @@ pub async fn reject(
     Path(id): Path<Uuid>,
 ) -> ApiResult<Json<Value>> {
     u.require_admin()?;
-    ugc_jobs::actions::decide_approval(&s.jobs, id, u.id, false).await?;
+    ayzek_jobs::actions::decide_approval(&s.jobs, id, u.id, false).await?;
     Ok(Json(json!({"ok": true})))
 }
 
@@ -261,7 +261,7 @@ pub async fn form_state(
     let model_id = j
         .provider_model_id
         .ok_or_else(|| bad("job'un modeli yok"))?;
-    let schema = ugc_registry::query::current_schema(&s.pool, model_id).await?;
+    let schema = ayzek_registry::query::current_schema(&s.pool, model_id).await?;
     let props: Vec<String> = schema
         .as_ref()
         .and_then(|sc| sc.form_schema.get("properties"))
@@ -347,7 +347,7 @@ pub async fn hook(
     headers: HeaderMap,
     body: axum::body::Bytes,
 ) -> ApiResult<Json<Value>> {
-    let o =
-        ugc_jobs::webhook::handle_hook(&s.jobs, &provider, job_id, &token, &headers, &body).await?;
+    let o = ayzek_jobs::webhook::handle_hook(&s.jobs, &provider, job_id, &token, &headers, &body)
+        .await?;
     Ok(Json(json!({"ok": true, "result": format!("{o:?}")})))
 }

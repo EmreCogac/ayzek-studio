@@ -45,5 +45,5 @@
 - `/`, `/setup`, `/login`, `/editor`, `/editor/<id>` → 200 (SPA); JS paketinde "İlk Kurulum" ekranı ve "Sahne Editörü" (Son kareden devam et, Önizleme) mevcut; `GET /api/auth/status` → `setup_required: true`; kurulum → owner oluşturuldu; `POST /api/edit-projects` (editör API'si) → proje oluştu.
 - **muapi'ye istek atılmadı:** worker günlüğü `sağlayıcı anahtarı yok: katalog senkronu atlandı (hiç istek atılmaz)`; `/api/admin/providers` → `configured:false, key.source:"none", models:0`.
 - Container içi ffmpeg **5.1.9** ile editör filtre grafikleri çalıştı (canli C2); yazı tipi dosyası mevcut.
-- Tarayıcıda görsel (piksel) doğrulama yapılmadı: sayfa içeriği HTTP + paket içeriğiyle doğrulandı. Port: `UGC_PORT=18090` (8080 başka bir süreçte kullanımdaydı).
+- Tarayıcıda görsel (piksel) doğrulama yapılmadı: sayfa içeriği HTTP + paket içeriğiyle doğrulandı. Port: `AYZEK_PORT=18090` (8080 başka bir süreçte kullanımdaydı).
 - Düzeltilen sorunlar: MinIO imajları çekilemedi (Docker Hub'dan kaldırılmış / quay 401) → varsayılan yerel volume, MinIO `s3` profili ([ADR-0020](../adr/0020-varsayilan-depolama-yerel-volume.md)); `api/worker` için `pull_policy: never`.

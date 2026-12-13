@@ -10,9 +10,9 @@ use crate::config::JobsCtx;
 use crate::queue::Task;
 use crate::state::{self, Patch};
 use async_trait::async_trait;
+use ayzek_core::job::JobStatus;
 use chrono::{DateTime, Utc};
 use serde_json::{json, Value};
-use ugc_core::job::JobStatus;
 use uuid::Uuid;
 
 /// İşleyici sonucu.

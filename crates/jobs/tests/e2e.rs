@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 mod common;
+use ayzek_core::job::JobStatus;
+use ayzek_core::AppError;
+use ayzek_jobs::actions;
+use ayzek_jobs::state::{self, Patch};
+use ayzek_jobs::webhook::{handle_hook, HookOutcome};
 use common::*;
 use serde_json::json;
 use std::time::Duration;
-use ugc_core::job::JobStatus;
-use ugc_core::AppError;
-use ugc_jobs::actions;
-use ugc_jobs::state::{self, Patch};
-use ugc_jobs::webhook::{handle_hook, HookOutcome};
 
 macro_rules! env {
     () => {
@@ -60,14 +60,14 @@ async fn happy_path_poller_mirrors_output_and_records_cost() {
     );
     assert_eq!(sub[0].input["duration"], 5);
     // çıktı kendi depolamamıza aynalandı
-    let outs = ugc_jobs::repo::job_assets(&env.db.pool, c.job_id)
+    let outs = ayzek_jobs::repo::job_assets(&env.db.pool, c.job_id)
         .await
         .unwrap()
         .into_iter()
         .filter(|a| a.direction == "output")
         .collect::<Vec<_>>();
     assert_eq!(outs.len(), 1);
-    let asset = ugc_storage::repo::get(&env.db.pool, outs[0].asset_id)
+    let asset = ayzek_storage::repo::get(&env.db.pool, outs[0].asset_id)
         .await
         .unwrap()
         .unwrap();
@@ -118,7 +118,10 @@ async fn happy_path_poller_mirrors_output_and_records_cost() {
 async fn webhook_hint_expedites_poll_and_is_deduplicated() {
     // poller çok yavaş (60 sn): yalnızca webhook ipucu işi bitirebilir
     let env = setup_with(
-        |c| c.poll_initial = Duration::from_secs(60),
+        |c| {
+            c.poll_initial = Duration::from_secs(60);
+            c.poll_max = Duration::from_secs(60); // yoksa gecikme kurulumdaki 20 ms'ye kırpılır
+        },
         Some("https://app.example"),
     )
     .await;
@@ -130,7 +133,7 @@ async fn webhook_hint_expedites_poll_and_is_deduplicated() {
         .unwrap();
     // yalnızca prepare_submit'i çalıştır
     assert!(
-        ugc_jobs::worker::run_one(&env.ctx, "t", &["prepare_submit".into()])
+        ayzek_jobs::worker::run_one(&env.ctx, "t", &["prepare_submit".into()])
             .await
             .unwrap()
     );
@@ -143,9 +146,11 @@ async fn webhook_hint_expedites_poll_and_is_deduplicated() {
     assert!(hook.starts_with(&format!("https://app.example/hooks/mock/{}/", c.job_id)));
     let token = hook.rsplit('/').next().unwrap().to_string();
     // poll görevi 60 sn sonraya planlı: şimdi çalışmaz
-    assert!(!ugc_jobs::worker::run_one(&env.ctx, "t", &["poll".into()])
-        .await
-        .unwrap());
+    assert!(
+        !ayzek_jobs::worker::run_one(&env.ctx, "t", &["poll".into()])
+            .await
+            .unwrap()
+    );
     // yanlış token reddedilir
     let h = http::HeaderMap::new();
     let body = json!({"id": job.external_id, "status":"completed"}).to_string();
@@ -154,7 +159,7 @@ async fn webhook_hint_expedites_poll_and_is_deduplicated() {
         Err(AppError::Forbidden(_))
     ));
     // başka job'un token'ı da reddedilir
-    let other = ugc_core::crypto::hook_token(&env.ctx.hook_secret, &uuid::Uuid::now_v7());
+    let other = ayzek_core::crypto::hook_token(&env.ctx.hook_secret, &uuid::Uuid::now_v7());
     assert!(matches!(
         handle_hook(&env.ctx, "mock", c.job_id, &other, &h, body.as_bytes()).await,
         Err(AppError::Forbidden(_))
@@ -197,7 +202,7 @@ async fn webhook_cannot_inject_results() {
         .create("mock-i2v", json!({"image_url": img.id.to_string()}))
         .await
         .unwrap();
-    ugc_jobs::worker::run_one(&env.ctx, "t", &["prepare_submit".into()])
+    ayzek_jobs::worker::run_one(&env.ctx, "t", &["prepare_submit".into()])
         .await
         .unwrap();
     let job = env.job(c.job_id).await;
@@ -220,7 +225,7 @@ async fn webhook_cannot_inject_results() {
     )
     .await
     .unwrap();
-    ugc_jobs::worker::run_one(&env.ctx, "t", &["poll".into()])
+    ayzek_jobs::worker::run_one(&env.ctx, "t", &["poll".into()])
         .await
         .unwrap();
     let j = env.job(c.job_id).await;
@@ -262,7 +267,7 @@ async fn provider_failure_marks_failed_with_zero_cost() {
 async fn submit_error_fails_job_and_records_attempt() {
     let env = env!();
     env.mock.set_scenario(|s| {
-        s.submit_error = Some(ugc_core::ProviderError::Unavailable("503".into()))
+        s.submit_error = Some(ayzek_core::ProviderError::Unavailable("503".into()))
     });
     let c = env.create("mock-t2i", json!({"prompt":"x"})).await.unwrap();
     env.drain().await;
@@ -316,10 +321,12 @@ async fn timeout_fails_job() {
 async fn transient_poll_errors_are_retried() {
     let env = env!();
     env.mock
-        .set_scenario(|s| s.poll_error = Some(ugc_core::ProviderError::Unavailable("ağ".into())));
+        .set_scenario(|s| s.poll_error = Some(ayzek_core::ProviderError::Unavailable("ağ".into())));
     let c = env.create("mock-t2i", json!({"prompt":"x"})).await.unwrap();
     for _ in 0..30 {
-        ugc_jobs::worker::run_one(&env.ctx, "t", &[]).await.unwrap();
+        ayzek_jobs::worker::run_one(&env.ctx, "t", &[])
+            .await
+            .unwrap();
         tokio::time::sleep(Duration::from_millis(5)).await;
     }
     assert!(!env.job(c.job_id).await.status.is_empty());
@@ -340,7 +347,7 @@ async fn cancel_running_job_ignores_late_result() {
     let env = env!();
     env.mock.set_scenario(|s| s.poll_delay = 2);
     let c = env.create("mock-t2i", json!({"prompt":"x"})).await.unwrap();
-    ugc_jobs::worker::run_one(&env.ctx, "t", &["prepare_submit".into()])
+    ayzek_jobs::worker::run_one(&env.ctx, "t", &["prepare_submit".into()])
         .await
         .unwrap();
     actions::cancel_job(&env.ctx, c.job_id, env.user)
@@ -369,9 +376,9 @@ async fn cancel_running_job_ignores_late_result() {
 #[tokio::test]
 async fn approval_threshold_holds_job_until_approved() {
     let env = env!();
-    let mut s = ugc_costs::load_org_settings(&env.db.pool).await.unwrap();
+    let mut s = ayzek_costs::load_org_settings(&env.db.pool).await.unwrap();
     s.approval_threshold_usd_micro = Some(50_000);
-    ugc_costs::save_org_settings(&env.db.pool, &s)
+    ayzek_costs::save_org_settings(&env.db.pool, &s)
         .await
         .unwrap();
     let img = env.upload("image.png").await;
@@ -431,14 +438,14 @@ async fn approval_threshold_holds_job_until_approved() {
 #[tokio::test]
 async fn budget_block_rejects_without_creating_a_job() {
     let env = env!();
-    ugc_costs::budget::create(
+    ayzek_costs::budget::create(
         &env.db.pool,
-        &ugc_costs::budget::NewBudget {
-            scope: ugc_costs::BudgetScope::Global,
+        &ayzek_costs::budget::NewBudget {
+            scope: ayzek_costs::BudgetScope::Global,
             scope_key: String::new(),
-            period: ugc_costs::BudgetPeriod::Daily,
+            period: ayzek_costs::BudgetPeriod::Daily,
             limit_usd_micro: 15_000,
-            mode: ugc_costs::BudgetMode::Block,
+            mode: ayzek_costs::BudgetMode::Block,
         },
     )
     .await
@@ -518,22 +525,22 @@ async fn validation_and_asset_errors_create_nothing() {
 async fn idempotency_key_returns_same_job_and_conflicts_on_different_input() {
     let env = env!();
     let m = env.model("mock-t2i").await;
-    let mk = |prompt: &str| ugc_jobs::CreateJob {
+    let mk = |prompt: &str| ayzek_jobs::CreateJob {
         user_id: env.user,
         model_id: m.id,
         raw: json_obj(json!({"prompt": prompt})),
         idempotency_key: Some("k-1".into()),
         ..Default::default()
     };
-    let a = ugc_jobs::create_generation(&env.ctx, mk("aynı"))
+    let a = ayzek_jobs::create_generation(&env.ctx, mk("aynı"))
         .await
         .unwrap();
-    let b = ugc_jobs::create_generation(&env.ctx, mk("aynı"))
+    let b = ayzek_jobs::create_generation(&env.ctx, mk("aynı"))
         .await
         .unwrap();
     assert!(!a.existing && b.existing);
     assert_eq!(a.job_id, b.job_id);
-    let c = ugc_jobs::create_generation(&env.ctx, mk("farklı")).await;
+    let c = ayzek_jobs::create_generation(&env.ctx, mk("farklı")).await;
     assert!(matches!(c, Err(AppError::Conflict(_))));
     let n: i64 = sqlx::query_scalar("SELECT count(*) FROM jobs")
         .fetch_one(&env.db.pool)
@@ -578,9 +585,9 @@ async fn canonical_input_maps_to_model_fields_and_provider_upload_is_cached() {
 #[tokio::test]
 async fn organization_setting_deletes_provider_media_after_mirroring() {
     let env = env!();
-    let mut s = ugc_costs::load_org_settings(&env.db.pool).await.unwrap();
+    let mut s = ayzek_costs::load_org_settings(&env.db.pool).await.unwrap();
     s.delete_provider_media = true;
-    ugc_costs::save_org_settings(&env.db.pool, &s)
+    ayzek_costs::save_org_settings(&env.db.pool, &s)
         .await
         .unwrap();
     let c = env.create("mock-t2i", json!({"prompt":"x"})).await.unwrap();
@@ -595,10 +602,10 @@ async fn nsfw_flag_marks_output_asset_flagged() {
     env.mock.set_scenario(|s| s.flag_nsfw = true);
     let c = env.create("mock-t2i", json!({"prompt":"x"})).await.unwrap();
     env.drain().await;
-    let outs = ugc_jobs::repo::job_assets(&env.db.pool, c.job_id)
+    let outs = ayzek_jobs::repo::job_assets(&env.db.pool, c.job_id)
         .await
         .unwrap();
-    let a = ugc_storage::repo::get(
+    let a = ayzek_storage::repo::get(
         &env.db.pool,
         outs.iter()
             .find(|o| o.direction == "output")
@@ -637,13 +644,13 @@ async fn reconcile_fails_stuck_submitting_and_requeues_orphans() {
         .execute(&env.db.pool)
         .await
         .unwrap();
-    ugc_jobs::queue::enqueue(
+    ayzek_jobs::queue::enqueue(
         &env.db.pool,
-        ugc_jobs::queue::NewTask::now("reconcile", None).dedupe("reconcile"),
+        ayzek_jobs::queue::NewTask::now("reconcile", None).dedupe("reconcile"),
     )
     .await
     .unwrap();
-    ugc_jobs::worker::run_one(&env.ctx, "t", &["reconcile".into()])
+    ayzek_jobs::worker::run_one(&env.ctx, "t", &["reconcile".into()])
         .await
         .unwrap();
     let ja = env.job(a.job_id).await;
@@ -751,8 +758,8 @@ async fn two_workers_process_tasks_without_double_submit() {
     .map(|r| r.unwrap().job_id)
     .collect();
     let (a, b) = tokio::join!(
-        ugc_jobs::worker::drain(&env.ctx, Duration::from_secs(30)),
-        ugc_jobs::worker::drain(&env.ctx, Duration::from_secs(30))
+        ayzek_jobs::worker::drain(&env.ctx, Duration::from_secs(30)),
+        ayzek_jobs::worker::drain(&env.ctx, Duration::from_secs(30))
     );
     a.unwrap();
     b.unwrap();
@@ -769,9 +776,9 @@ async fn two_workers_process_tasks_without_double_submit() {
 #[tokio::test]
 async fn unconfigured_provider_never_touches_the_network() {
     // Anahtarsız sağlayıcı: katalog senkronu ve bakiye görevleri HİÇ istek atmamalı (ADR-0009, ADR-0000).
-    use ugc_provider_muapi::{MuapiConfig, MuapiProvider};
+    use ayzek_provider_muapi::{MuapiConfig, MuapiProvider};
     use wiremock::MockServer;
-    let Some(db) = ugc_core::testkit::TestDb::new().await else {
+    let Some(db) = ayzek_core::testkit::TestDb::new().await else {
         return;
     };
     let server = MockServer::start().await;
@@ -782,22 +789,22 @@ async fn unconfigured_provider_never_touches_the_network() {
         },
         None,
     );
-    let mut reg = ugc_core::provider::ProviderRegistry::new();
+    let mut reg = ayzek_core::provider::ProviderRegistry::new();
     reg.register(std::sync::Arc::new(muapi));
-    let storage = ugc_storage::StorageCtx {
+    let storage = ayzek_storage::StorageCtx {
         pool: db.pool.clone(),
-        blobs: ugc_storage::BlobStore::new(
-            &ugc_storage::StorageConfig::Local {
+        blobs: ayzek_storage::BlobStore::new(
+            &ayzek_storage::StorageConfig::Local {
                 root: tempfile::tempdir().unwrap().keep(),
             },
             secrecy::SecretString::from("s"),
         )
         .unwrap(),
-        gate: std::sync::Arc::new(ugc_storage::NoopGate),
+        gate: std::sync::Arc::new(ayzek_storage::NoopGate),
         fetch: Default::default(),
         max_upload_bytes: 1024,
     };
-    let ctx = ugc_jobs::JobsCtx {
+    let ctx = ayzek_jobs::JobsCtx {
         pool: db.pool.clone(),
         providers: reg,
         storage,
@@ -807,11 +814,11 @@ async fn unconfigured_provider_never_touches_the_network() {
         cfg: Default::default(),
         extra: Default::default(),
     };
-    ugc_jobs::handlers::periodic::ensure_periodic(&ctx)
+    ayzek_jobs::handlers::periodic::ensure_periodic(&ctx)
         .await
         .unwrap();
     for _ in 0..6 {
-        ugc_jobs::worker::run_one(&ctx, "t", &[]).await.unwrap();
+        ayzek_jobs::worker::run_one(&ctx, "t", &[]).await.unwrap();
     }
     assert!(
         server.received_requests().await.unwrap().is_empty(),

@@ -6,9 +6,9 @@ use crate::create::{create_generation, CreateJob, CreatedJob};
 use crate::queue::{self, NewTask};
 use crate::repo;
 use crate::state::{self, Patch};
+use ayzek_core::job::JobStatus;
+use ayzek_core::{AppError, AppResult};
 use serde_json::{json, Value};
-use ugc_core::job::JobStatus;
-use ugc_core::{AppError, AppResult};
 use uuid::Uuid;
 
 /// İptal: sağlayıcı destekliyorsa dene; her durumda job bizde `cancelled`. Sonuç gelirse yok sayılır (poll durur).
@@ -24,7 +24,7 @@ pub async fn cancel_job(ctx: &JobsCtx, job_id: Uuid, by: Uuid) -> AppResult<()> 
     let mut provider_cancelled = false;
     if let (Some(pid), Some(ext)) = (&job.provider_id, &job.external_id) {
         if let Some(p) = ctx.providers.get(pid) {
-            if p.capabilities().cancel != ugc_core::provider::CancelSupport::None {
+            if p.capabilities().cancel != ayzek_core::provider::CancelSupport::None {
                 provider_cancelled = p.cancel(ext).await.is_ok();
             }
         }

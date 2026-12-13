@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
+use ayzek_core::provider::ProviderRegistry;
+use ayzek_registry::Overrides;
+use ayzek_storage::StorageCtx;
 use secrecy::SecretString;
 use sqlx::PgPool;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
-use ugc_core::provider::ProviderRegistry;
-use ugc_registry::Overrides;
-use ugc_storage::StorageCtx;
 
 #[derive(Debug, Clone)]
 pub struct JobsConfig {
@@ -111,7 +111,7 @@ impl JobsCtx {
         }
         Some(format!(
             "{base}/hooks/{provider}/{job_id}/{}",
-            ugc_core::crypto::hook_token(&self.hook_secret, &job_id)
+            ayzek_core::crypto::hook_token(&self.hook_secret, &job_id)
         ))
     }
 }

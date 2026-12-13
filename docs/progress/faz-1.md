@@ -36,7 +36,7 @@
 - SPEC bölüm 13 yeni metni diskte yoktu (E-4); lisans/SPDX/CLA/cargo-deny kullanıcı özetine göre uygulandı.
 
 ## ⚠ Olay: istenmeden gerçek muapi'ye (herkese açık, anahtarsız) okuma istekleri
-Duman testi sırasında `ugc-app` **anahtar yokken** muapi sağlayıcısını kayıtlı tuttuğu için periyodik katalog senkronu çalıştı ve `api.muapi.ai`'ye **anahtarsız, yalnızca-okuma** istekleri attı (`GET /api/v1/models` ve model şemaları; bir kez, ~saniyeler içinde süreç öldürüldü). Hiçbir anahtar/proje verisi gönderilmedi, hiçbir üretim/harcama oluşmadı. Bu, "hiçbir harici sağlayıcıya gerçek istek yok" kuralının ihlalidir.
+Duman testi sırasında `ayzek-app` **anahtar yokken** muapi sağlayıcısını kayıtlı tuttuğu için periyodik katalog senkronu çalıştı ve `api.muapi.ai`'ye **anahtarsız, yalnızca-okuma** istekleri attı (`GET /api/v1/models` ve model şemaları; bir kez, ~saniyeler içinde süreç öldürüldü). Hiçbir anahtar/proje verisi gönderilmedi, hiçbir üretim/harcama oluşmadı. Bu, "hiçbir harici sağlayıcıya gerçek istek yok" kuralının ihlalidir.
 **Önlem (uygulandı):** `Provider::is_configured()` — anahtarsız sağlayıcıda katalog senkronu ve bakiye görevleri **hiç ağ isteği atmaz**; anahtar yalnızca yönetici panelden girilince (açık eylem) ilk senkron tetiklenir. Regresyon testi: `jobs::unconfigured_provider_never_touches_the_network` (wiremock `received_requests() == 0`).
 Daha önce (planlama aşamasında, sizin bilginiz dahilinde) alınan herkese açık katalog/şema anlık görüntüleri fixture olarak kullanıldı.
 

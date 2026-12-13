@@ -68,7 +68,7 @@ pub struct NewAsset {
 const COLS: &str = "id, owner_user_id, kind, mime, name, size_bytes, duration_ms, width, height, fps, has_audio, sha256, storage_key, thumbnail_asset_id, source, source_job_id, moderation_status, created_at, deleted_at";
 
 pub async fn insert(pool: &PgPool, a: &NewAsset) -> Result<Asset, sqlx::Error> {
-    let id = ugc_core::new_id();
+    let id = ayzek_core::new_id();
     sqlx::query_as::<_, Asset>(&format!(
         "INSERT INTO assets (id, owner_user_id, kind, mime, name, size_bytes, duration_ms, width, height, fps, has_audio, sha256, storage_key, thumbnail_asset_id, source, source_job_id, moderation_status)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING {COLS}"

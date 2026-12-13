@@ -5,10 +5,10 @@ use crate::error::*;
 use crate::state::AppState;
 use axum::extract::{Path, Query, State};
 use axum::Json;
+use ayzek_registry::canonical;
+use ayzek_registry::query::{self, ModelFilter};
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
-use ugc_registry::canonical;
-use ugc_registry::query::{self, ModelFilter};
 use uuid::Uuid;
 
 #[derive(Deserialize)]
@@ -117,12 +117,12 @@ pub async fn estimate(
 ) -> ApiResult<Json<Value>> {
     u.require_scope("models:read")?;
     if !s.limiter.check(&format!("est:{}", u.id), 60.0, 120.0) {
-        return Err(ApiError(ugc_core::AppError::Provider(
-            ugc_core::ProviderError::RateLimited("fiyat sorgusu sınırı".into()),
+        return Err(ApiError(ayzek_core::AppError::Provider(
+            ayzek_core::ProviderError::RateLimited("fiyat sorgusu sınırı".into()),
         )));
     }
     let (usd, source) =
-        ugc_jobs::create::preview_estimate(&s.jobs, id, &r.canonical, &r.raw).await?;
+        ayzek_jobs::create::preview_estimate(&s.jobs, id, &r.canonical, &r.raw).await?;
     Ok(Json(
         json!({"usd_micro": usd.map(|u| u.micro()), "usd": usd.map(|u| u.as_f64()), "source": source}),
     ))

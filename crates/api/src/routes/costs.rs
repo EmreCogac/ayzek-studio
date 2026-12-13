@@ -7,12 +7,12 @@ use axum::extract::{Path, Query, State};
 use axum::http::{header, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::Json;
+use ayzek_costs::budget::{self, NewBudget};
+use ayzek_costs::report::{self, GroupBy, ReportFilter};
+use ayzek_costs::OrgSettings;
 use chrono::{DateTime, Datelike, Duration, TimeZone, Utc};
 use serde::Deserialize;
 use serde_json::{json, Value};
-use ugc_costs::budget::{self, NewBudget};
-use ugc_costs::report::{self, GroupBy, ReportFilter};
-use ugc_costs::OrgSettings;
 use uuid::Uuid;
 
 #[derive(Deserialize)]
@@ -119,7 +119,7 @@ pub async fn overview(u: AuthUser, State(s): State<AppState>) -> ApiResult<Json<
     } else {
         vec![]
     };
-    let settings = ugc_costs::load_org_settings(&s.pool).await?;
+    let settings = ayzek_costs::load_org_settings(&s.pool).await?;
     Ok(Json(json!({
         "today_usd_micro": sum(day).await?, "month_usd_micro": sum(month).await?, "pending_estimate_usd_micro": pending, "awaiting_approval": awaiting,
         "providers": providers.iter().map(|p| json!({"id": p.0, "balance_usd_micro": p.1, "checked_at": p.2, "low": settings.low_balance_usd_micro.zip(p.1).map(|(t, b)| b < t).unwrap_or(false)})).collect::<Vec<_>>(),
@@ -141,7 +141,7 @@ pub async fn create_budget(
     if b.limit_usd_micro < 0 {
         return Err(bad("limit negatif olamaz"));
     }
-    if !matches!(b.scope, ugc_costs::BudgetScope::Global) && b.scope_key.trim().is_empty() {
+    if !matches!(b.scope, ayzek_costs::BudgetScope::Global) && b.scope_key.trim().is_empty() {
         return Err(bad(
             "bu kapsam için scope_key gerekli (kullanıcı kimliği / sağlayıcı / model adı)",
         ));
@@ -183,7 +183,7 @@ pub async fn delete_budget(
 
 /// Herkesin görebileceği organizasyon ayarları: rıza/aydınlatma metinleri + onay eşiği (şeffaflık).
 pub async fn public_settings(_u: AuthUser, State(s): State<AppState>) -> ApiResult<Json<Value>> {
-    let st = ugc_costs::load_org_settings(&s.pool).await?;
+    let st = ayzek_costs::load_org_settings(&s.pool).await?;
     let name: Option<String> = sqlx::query_scalar("SELECT name FROM organization WHERE id = 1")
         .fetch_optional(&s.pool)
         .await?;
@@ -194,7 +194,7 @@ pub async fn public_settings(_u: AuthUser, State(s): State<AppState>) -> ApiResu
 
 pub async fn get_settings(u: AuthUser, State(s): State<AppState>) -> ApiResult<Json<OrgSettings>> {
     u.require_admin()?;
-    Ok(Json(ugc_costs::load_org_settings(&s.pool).await?))
+    Ok(Json(ayzek_costs::load_org_settings(&s.pool).await?))
 }
 
 pub async fn put_settings(
@@ -216,7 +216,7 @@ pub async fn put_settings(
     {
         return Err(bad("moderasyon ayarı geçersiz"));
     }
-    ugc_costs::save_org_settings(&s.pool, &st).await?;
+    ayzek_costs::save_org_settings(&s.pool, &st).await?;
     sqlx::query("INSERT INTO audit_log (actor_user_id, action, target_type, meta) VALUES ($1,'settings.update','organization',$2)").bind(u.id).bind(json!({"approval_threshold": st.approval_threshold_usd_micro, "consent_version": st.consent.version})).execute(&s.pool).await?;
     Ok(Json(st))
 }

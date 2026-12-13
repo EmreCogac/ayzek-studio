@@ -2,9 +2,9 @@
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 //! muapi yanıtlarını çekirdek tiplere çeviren savunmacı ayrıştırıcılar.
 //! Yanıt şemaları OpenAPI'de boş olduğundan alan adları esnek aranır; kesin biçimler canlı doğrulanacaktır.
+use ayzek_core::provider::{JobSnapshot, ModelSummary, ProviderCost, ProviderPhase};
+use ayzek_core::Usd;
 use serde_json::{json, Value};
-use ugc_core::provider::{JobSnapshot, ModelSummary, ProviderCost, ProviderPhase};
-use ugc_core::Usd;
 
 pub fn truthy(v: Option<&Value>) -> bool {
     match v {

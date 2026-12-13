@@ -3,15 +3,15 @@
 //! Job oluşturma: şema/kanonik eşleme/doğrulama → tahmin → bütçe/onay → tek transaction'da yazım (ADR-0007/0010).
 use crate::config::JobsCtx;
 use crate::queue::{self, NewTask};
+use ayzek_core::provider::{Estimate, EstimateSource};
+use ayzek_core::{AppError, AppResult, Usd};
+use ayzek_costs::{CostKind, NewCost};
+use ayzek_registry::canonical;
+use ayzek_registry::query::{self, ModelRow};
+use ayzek_registry::validate::validate_input;
+use ayzek_storage::repo as assets;
 use serde_json::{json, Map, Value};
 use std::collections::HashMap;
-use ugc_core::provider::{Estimate, EstimateSource};
-use ugc_core::{AppError, AppResult, Usd};
-use ugc_costs::{CostKind, NewCost};
-use ugc_registry::canonical;
-use ugc_registry::query::{self, ModelRow};
-use ugc_registry::validate::validate_input;
-use ugc_storage::repo as assets;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Default)]
@@ -232,13 +232,13 @@ pub async fn create_generation(ctx: &JobsCtx, c: CreateJob) -> AppResult<Created
         AppError::BadRequest(format!("sağlayıcı kayıtlı değil: {}", p.model.provider_id))
     })?;
     let _ = provider; // varlığı doğrulandı
-    let hash = ugc_registry::jsonutil::hash_json(
+    let hash = ayzek_registry::jsonutil::hash_json(
         &json!({"model": p.model.id, "raw": p.raw_with_assets, "canonical": c.canonical}),
     );
 
     let est = estimate_for(ctx, &p.model, &p.placeholder).await;
     let capability = p.model.capabilities.first().cloned();
-    let threshold = ugc_costs::load_org_settings(&ctx.pool)
+    let threshold = ayzek_costs::load_org_settings(&ctx.pool)
         .await
         .map_err(AppError::internal)?
         .approval_threshold_usd_micro;
@@ -278,9 +278,9 @@ pub async fn create_generation(ctx: &JobsCtx, c: CreateJob) -> AppResult<Created
     if !c.skip_budget {
         match est {
             Some(e) => {
-                let d = ugc_costs::evaluate(
+                let d = ayzek_costs::evaluate(
                     &ctx.pool,
-                    &ugc_costs::BudgetInput {
+                    &ayzek_costs::BudgetInput {
                         user_id: c.user_id,
                         provider_id: p.model.provider_id.clone(),
                         model_name: p.model.name.clone(),
@@ -292,13 +292,13 @@ pub async fn create_generation(ctx: &JobsCtx, c: CreateJob) -> AppResult<Created
                 .await
                 .map_err(AppError::internal)?;
                 match d {
-                    ugc_costs::BudgetDecision::Block { reason } => {
+                    ayzek_costs::BudgetDecision::Block { reason } => {
                         return Err(AppError::BudgetExceeded(reason))
                     }
-                    ugc_costs::BudgetDecision::NeedsApproval { reason } => {
+                    ayzek_costs::BudgetDecision::NeedsApproval { reason } => {
                         approval_reason = Some(reason)
                     }
-                    ugc_costs::BudgetDecision::Allow { warnings: w } => warnings = w,
+                    ayzek_costs::BudgetDecision::Allow { warnings: w } => warnings = w,
                 }
             }
             None => approval_reason = Some("maliyet tahmini alınamadı; onay gerekli".into()),
@@ -315,7 +315,7 @@ pub async fn create_generation(ctx: &JobsCtx, c: CreateJob) -> AppResult<Created
     } else {
         "none"
     };
-    let job_id = ugc_core::new_id();
+    let job_id = ayzek_core::new_id();
     let media_summary: Vec<Value> = p
         .media
         .iter()
@@ -368,7 +368,7 @@ pub async fn create_generation(ctx: &JobsCtx, c: CreateJob) -> AppResult<Created
             .map_err(AppError::internal)?;
     }
     if let Some(e) = est {
-        ugc_costs::insert_record(
+        ayzek_costs::insert_record(
             &mut *tx,
             &NewCost {
                 job_id: Some(job_id),

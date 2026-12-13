@@ -2,10 +2,10 @@
 // SPDX-FileCopyrightText: 2026 ayzek-studio contributors
 //! Kanonik ↔ sağlayıcı alanı eşlemesi (ADR-0002 §2.3). 878 model için elle eşleme yok: kural tabanlı + YAML override.
 use crate::overrides::ModelOverride;
+use ayzek_core::canonical as c;
+use ayzek_core::canonical::CanonicalRole;
 use serde_json::{Map, Value};
 use std::collections::HashMap;
-use ugc_core::canonical as c;
-use ugc_core::canonical::CanonicalRole;
 
 const IMAGE: &[&str] = &[
     "image_url",
